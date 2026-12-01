@@ -91,6 +91,13 @@ Untuk modul lain, gunakan klien yang sama: `context.read<AuthService>().api.get(
 | POST | `/api/auth/login/` | Publik | Login, mengembalikan `token` dan `user` (termasuk peran `is_eo`, `is_admin`) |
 | POST | `/api/auth/logout/` | Login | Logout dan mencabut token |
 | GET | `/api/auth/me/` | Login | Akun sendiri (memulihkan sesi saat aplikasi dibuka) |
+| GET | `/api/auth/profile/` | Login | Profil sendiri termasuk kontak (nomor HP, ID LINE) |
+| PATCH | `/api/auth/profile/` | Login | Ubah profil (`display_name`, `city`, `bio`, `phone`, `line_id`); hanya field yang dikirim yang berubah |
+| POST | `/api/auth/delete-account/` | Login | Hapus akun dengan konfirmasi `confirm_username`; ditolak untuk admin dan akun yang masih memiliki acara |
+| GET | `/api/auth/users/?q=&kota=&page=` | Publik | Direktori pengguna aktif (12 per halaman) beserta daftar kota; kontak hanya dikirim bila sudah login |
+| GET | `/api/auth/users/<username>/` | Publik | Profil publik pengguna; kontak hanya dikirim bila sudah login |
+
+Halaman Flutter modul ini: Masuk, Daftar, Profil saya, Ubah profil, Hapus akun, Direktori pengguna, dan Detail pengguna. Bila request modul mana pun mendapat respons 401 (token dicabut atau akun dihapus), sesi di aplikasi otomatis diakhiri.
 
 <!-- Modul lain: tambahkan tabel endpoint masing-masing di bawah ini. -->
 

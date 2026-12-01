@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../modules/auth/screens/login_screen.dart';
+import '../modules/auth/screens/profile_screen.dart';
 import '../modules/auth/screens/register_screen.dart';
+import '../modules/auth/screens/user_list_screen.dart';
 import '../modules/auth/services/auth_service.dart';
 import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_screen.dart';
 import '../modules/food_waste_management/screens/food_waste_management_screen.dart';
@@ -85,13 +87,23 @@ ListTile(
 
           const Divider(),
           // ---- Modul User & Authentication
-          if (auth.isLoggedIn)
+          ListTile(
+            leading: const Icon(Icons.people_outline),
+            title: const Text('Direktori pengguna'),
+            onTap: () => _push(context, const UserListScreen()),
+          ),
+          if (auth.isLoggedIn) ...[
+            ListTile(
+              leading: const Icon(Icons.account_circle_outlined),
+              title: const Text('Profil saya'),
+              onTap: () => _push(context, const ProfileScreen()),
+            ),
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text('Logout'),
               onTap: () => _logout(context),
-            )
-          else ...[
+            ),
+          ] else ...[
             ListTile(
               leading: const Icon(Icons.login),
               title: const Text('Masuk'),
