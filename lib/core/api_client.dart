@@ -31,6 +31,10 @@ class ApiClient {
   final String baseUrl;
   String? token;
 
+  /// Dipanggil bila server menolak token (401), mis. token dicabut atau akun dihapus.
+  /// AuthService memakainya untuk mengakhiri sesi di seluruh aplikasi.
+  void Function()? onUnauthorized;
+
   Map<String, String> get _headers => {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
@@ -61,6 +65,7 @@ class ApiClient {
     }
     final dynamic data = _decode(response);
     if (response.statusCode >= 200 && response.statusCode < 300) return data;
+    if (response.statusCode == 401 && token != null) onUnauthorized?.call();
     throw _error(response.statusCode, data);
   }
 

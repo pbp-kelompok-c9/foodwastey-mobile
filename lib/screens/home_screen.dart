@@ -21,6 +21,18 @@ class HomeScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                if (auth.restoreError != null)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.cloud_off),
+                      title: const Text('Sesi belum bisa dipulihkan'),
+                      subtitle: Text(auth.restoreError!),
+                      trailing: TextButton(
+                        onPressed: auth.restore,
+                        child: const Text('Coba lagi'),
+                      ),
+                    ),
+                  ),
                 Card(
                   color: AppColors.accentDark,
                   child: Padding(
