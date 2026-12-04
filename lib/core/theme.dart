@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Warna mengikuti token CSS situs web FoodWastey (docs/color-palette.md).
 class AppColors {
   static const paper = Color(0xFFFDECD8);
   static const ink = Color(0xFF6D3510);
+  static const inkDarker = Color(0xFF261306); // Black Alternative
   static const accentDark = Color(0xFF597828);
   static const accentDarkDeep = Color(0xFF435A1E);
   static const accentDarkActive = Color(0xFF283612);
   static const accentLight = Color(0xFFEEF2EA);
   static const accentLightActive = Color(0xFFCCD5BC);
+  static const white = Color(0xFFEEF2EA); // White Alternative
 }
 
 ThemeData buildAppTheme() {
@@ -18,7 +21,7 @@ ThemeData buildAppTheme() {
     onPrimary: AppColors.accentLight,
     secondary: AppColors.ink,
     surface: AppColors.paper,
-    onSurface: AppColors.ink,
+    onSurface: AppColors.inkDarker, // Text color
   );
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
@@ -31,9 +34,10 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.accentDark,
       foregroundColor: AppColors.accentLight,
     ),
+    fontFamily: GoogleFonts.dmSans().fontFamily,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.white,
       border: border,
       enabledBorder: border,
       focusedBorder: border.copyWith(
@@ -46,7 +50,7 @@ ThemeData buildAppTheme() {
       ),
     ),
     cardTheme: CardThemeData(
-      color: Colors.white,
+      color: AppColors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
