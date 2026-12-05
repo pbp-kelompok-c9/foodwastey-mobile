@@ -8,6 +8,7 @@ import '../modules/auth/screens/profile_screen.dart';
 import '../modules/auth/screens/register_screen.dart';
 import '../modules/auth/screens/user_list_screen.dart';
 import '../modules/auth/services/auth_service.dart';
+import 'main_shell.dart';
 import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_list_screen.dart';
 import '../modules/food_waste_management/screens/food_waste_management_screen.dart';
 
@@ -61,7 +62,10 @@ class AppDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Beranda'),
-            onTap: () => Navigator.of(context).popUntil((r) => r.isFirst),
+            onTap: () {
+              Navigator.of(context).pop(); // tutup drawer
+              MainShell.goTo(context, 0);
+            },
           ),
 
           // ---- Modul lain (Event, Reporting, Management, Discovery) tambahkan di sini.
