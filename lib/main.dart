@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/theme.dart';
 import 'modules/auth/services/auth_service.dart';
-import 'screens/home_screen.dart';
+import 'widgets/main_shell.dart';
 
 void main() {
   runApp(const FoodWasteyApp());
@@ -28,7 +28,7 @@ class FoodWasteyApp extends StatelessWidget {
         title: 'FoodWastey',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
-        home: const HomeScreen(),
+        home: const MainShell(),
       ),
     );
   }
