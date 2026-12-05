@@ -53,8 +53,8 @@ ThemeData buildAppTheme() {
       color: AppColors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.accentLightActive),
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(color: AppColors.accentDark, width: 2),
       ),
     ),
   );

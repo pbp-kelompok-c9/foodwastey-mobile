@@ -8,7 +8,7 @@ import '../modules/auth/screens/profile_screen.dart';
 import '../modules/auth/screens/register_screen.dart';
 import '../modules/auth/screens/user_list_screen.dart';
 import '../modules/auth/services/auth_service.dart';
-import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_screen.dart';
+import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_list_screen.dart';
 import '../modules/food_waste_management/screens/food_waste_management_screen.dart';
 
 
@@ -73,7 +73,7 @@ class AppDrawer extends StatelessWidget {
 ListTile(
             leading: const Icon(Icons.report),
             title: const Text('Laporan'),
-            onTap: () => _push(context, const ReportScreen()),
+            onTap: () => _push(context, const ReportListScreen()),
           ),
 
           ListTile(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:foodwastey_mobile/modules/food_waste_reporting/services/report_service.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme.dart';
@@ -17,8 +18,12 @@ class FoodWasteyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AuthService>(
-      create: (_) => (authService ?? AuthService())..restore(),
+    return MultiProvider(
+      providers: [
+        // provider untuk masing-masing modul
+        ChangeNotifierProvider(create: (_) => (authService ?? AuthService())..restore()),
+        ChangeNotifierProvider(create: (context) => ReportService(api: context.read<AuthService>().api)),
+      ],
       child: MaterialApp(
         title: 'FoodWastey',
         debugShowCheckedModeBanner: false,
