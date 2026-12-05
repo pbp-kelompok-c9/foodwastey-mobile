@@ -76,14 +76,15 @@ ListTile(
             onTap: () => _push(context, const ReportListScreen()),
           ),
 
-          ListTile(
-            leading: const Icon(Icons.inventory_2_outlined),
-            title: const Text('Food Waste Management'),
-            onTap: () => _push(
-              context,
-              const FoodWasteManagementScreen(),
+          if (account?.isAdmin == true)
+            ListTile(
+              leading: const Icon(Icons.inventory_2_outlined),
+              title: const Text('Food Waste Management'),
+              onTap: () => _push(
+                context,
+                const FoodWasteManagementScreen(),
+              ),
             ),
-          ),
 
           const Divider(),
           // ---- Modul User & Authentication
