@@ -117,3 +117,7 @@ Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, men
 ## ⬇️ Tautan APK
 
 Tautan APK menyusul.
+
+## Event Management mobile
+
+Modul Acara menyediakan daftar dan pencarian, detail, tambah/edit, serta hapus acara melalui API Django REST Framework. Hak kelola mengikuti EO/pemilik acara dan superuser; waktu ditampilkan dalam WIB. [Endpoint, desain, dan panduan integrasi](docs/event-management.md).

@@ -25,7 +25,7 @@ class ApiException implements Exception {
 /// Modul lain cukup memakai `context.read<AuthService>().api.get('/api/...')`.
 class ApiClient {
   ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
@@ -36,10 +36,10 @@ class ApiClient {
   void Function()? onUnauthorized;
 
   Map<String, String> get _headers => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        if (token != null) 'Authorization': 'Token $token',
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    if (token != null) 'Authorization': 'Token $token',
+  };
 
   Uri _uri(String path, [Map<String, String>? query]) {
     final uri = Uri.parse('$baseUrl$path');
@@ -51,17 +51,29 @@ class ApiClient {
       _send(() => _client.get(_uri(path, query), headers: _headers));
 
   Future<dynamic> post(String path, [Map<String, dynamic>? body]) => _send(
-      () => _client.post(_uri(path), headers: _headers, body: jsonEncode(body ?? {})));
+    () => _client.post(
+      _uri(path),
+      headers: _headers,
+      body: jsonEncode(body ?? {}),
+    ),
+  );
 
   Future<dynamic> patch(String path, Map<String, dynamic> body) => _send(
-      () => _client.patch(_uri(path), headers: _headers, body: jsonEncode(body)));
+    () => _client.patch(_uri(path), headers: _headers, body: jsonEncode(body)),
+  );
+
+  Future<dynamic> delete(String path) =>
+      _send(() => _client.delete(_uri(path), headers: _headers));
 
   Future<dynamic> _send(Future<http.Response> Function() request) async {
     final http.Response response;
     try {
       response = await request().timeout(const Duration(seconds: 20));
     } catch (_) {
-      throw ApiException(0, 'Tidak dapat terhubung ke server. Periksa koneksi internet.');
+      throw ApiException(
+        0,
+        'Tidak dapat terhubung ke server. Periksa koneksi internet.',
+      );
     }
     final dynamic data = _decode(response);
     if (response.statusCode >= 200 && response.statusCode < 300) return data;
@@ -92,7 +104,8 @@ class ApiClient {
         }
       });
     }
-    message ??= fields['non_field_errors']?.join('\n') ??
+    message ??=
+        fields['non_field_errors']?.join('\n') ??
         switch (status) {
           400 => 'Periksa kembali data yang kamu isi.',
           401 || 403 => 'Sesi berakhir. Silakan login kembali.',
