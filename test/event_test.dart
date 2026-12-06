@@ -152,7 +152,11 @@ void main() {
       app(auth, EventFormScreen(event: Event.fromJson(original))),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Simpan acara'));
+    await tester.scrollUntilVisible(
+      find.text('Simpan acara'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Simpan acara'));
     await tester.pumpAndSettle();
     expect(sent, isNotNull);
