@@ -116,7 +116,9 @@ Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, men
 
 ## ⬇️ Tautan APK
 
-Tautan APK menyusul.
+[Unduh APK Android — Preview 1](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/download/v1.0.0-preview.1/app-release.apk) · [Catatan rilis](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/tag/v1.0.0-preview.1).
+
+APK preview sudah lolos analisis Flutter, tes otomatis, dan build Android. Pengujian di perangkat fisik serta konfigurasi Bitrise belum diverifikasi.
 
 ## Event Management mobile
 
