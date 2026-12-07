@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_form_page.dart';
 import 'package:foodwastey_mobile/modules/food_waste_reporting/services/report_service.dart';
-import 'package:foodwastey_mobile/widgets/app_drawer.dart';
 import 'package:provider/provider.dart';
-import '../models/report.dart';
 
+import '../../auth/services/auth_service.dart';
+import '../models/report.dart';
 
 class ReportListScreen extends StatefulWidget {
   const ReportListScreen({super.key});
@@ -14,31 +15,60 @@ class ReportListScreen extends StatefulWidget {
 }
 
 class _ReportListScreenState extends State<ReportListScreen> {
-  late Future <List<Report>> _reportsFuture;
   String _query = '';
 
   @override
   void initState() {
     super.initState();
-    _reportsFuture = context.read<ReportService>().getReports();
   }
 
   Future<void> _reload() async {
     final future = context.read<ReportService>().getReports();
     setState(() {
-      _reportsFuture = future;
+      _future = future;
     });
     await future;
   }
 
+  Future<List<Report>>? _future;
+  bool? _wasLoggedIn;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = Provider.of<AuthService>(context); // mendengarkan perubahan
+    final loggedIn =
+        auth.api.token != null; // ganti dengan isLoggedIn kalau ada
+
+    if (_wasLoggedIn != loggedIn) {
+      _wasLoggedIn = loggedIn;
+      _future = loggedIn
+          ? context.read<ReportService>().getReports()
+          : Future.value(<Report>[]);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final account = context.watch<AuthService>().account;
+    final canCreate = account != null;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Laporan Anda')),
-      drawer: const AppDrawer(),
-      body: FutureBuilder<List<Report>>(
-        future: _reportsFuture,
+      floatingActionButton: canCreate
+          ? FloatingActionButton.extended(
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => ReportFormPage())),
+              icon: const Icon(Icons.add),
+              label: const Text('Buat Laporan'),
+            )
+          : null,
+      body: !canCreate ?
+           const Center(
+            child: Text('Masuk untuk membuat laporan.', textAlign: TextAlign.center),
+           )
+        : FutureBuilder<List<Report>>(
+        future: _future,
         builder: (context, snapshot) {
           // circular progress indicator apabila sedang menunggu
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -46,15 +76,17 @@ class _ReportListScreenState extends State<ReportListScreen> {
           }
 
           // tombol retry untuk error
-          if(snapshot.hasError) {
+          if (snapshot.hasError) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // user yang blm terautentikasi akan menghasilkan 403 error ketika mengakses API DRF
-                    snapshot.error == 403 ? Text("Gagal memuat laporan: ${snapshot.error}", textAlign: TextAlign.center) : Text("Masuk untuk membuat laporan.", textAlign: TextAlign.center),
+                    Text(
+                      "Gagal memuat laporan: ${snapshot.error}",
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
                       onPressed: _reload,
@@ -69,47 +101,58 @@ class _ReportListScreenState extends State<ReportListScreen> {
 
           final all = snapshot.data ?? const <Report>[];
           final reports = all
-                          .where((report) => report.foodName.toLowerCase().contains(_query.toLowerCase()))
-                          .toList();
+              .where(
+                (report) => report.foodName.toLowerCase().contains(
+                  _query.toLowerCase(),
+                ),
+              )
+              .toList();
 
           // default (memuat laporan)
           return RefreshIndicator(
-            onRefresh: _reload, 
+            onRefresh: _reload,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 // search bar fixed position
                 SliverPersistentHeader(
                   pinned: true,
-                  delegate: _SearchHeaderDelegate(onChanged: (v) => setState(() => _query = v)),
+                  delegate: _SearchHeaderDelegate(
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
                 ),
                 // jika hasil fetching laporan kosong (user belum pernah membuat laporan)
-                if(reports.isEmpty) 
+                if (reports.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(child: _query.isNotEmpty ? const Text('Tidak ada laporan yang sesuai.') : const Text('Anda belum membuat laporan.')),
+                    child: Center(
+                      child: _query.isNotEmpty
+                          ? const Text('Tidak ada laporan yang sesuai.')
+                          : const Text('Anda belum membuat laporan.'),
+                    ),
                   )
-                else 
+                else
                   SliverPadding(
                     padding: const EdgeInsets.all(16),
                     sliver: SliverGrid(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.85,
-                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 0.85,
+                          ),
                       delegate: SliverChildBuilderDelegate(
                         (context, index) => _ReportCard(report: reports[index]),
                         childCount: reports.length,
                       ),
                     ),
-                  )
+                  ),
               ],
             ),
           );
-        }
-      )
+        },
+      ),
     );
   }
 }
@@ -145,7 +188,9 @@ class _ReportCard extends StatelessWidget {
                   const Icon(Icons.food_bank, size: 16),
                   Text("${report.foodPortion} porsi "),
                   const Icon(Icons.warning, size: 16),
-                  Text("${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}"),
+                  Text(
+                    "${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",
+                  ),
                 ],
               ),
               Row(
@@ -159,7 +204,7 @@ class _ReportCard extends StatelessWidget {
                       overflow: TextOverflow.clip,
                     ),
                   ),
-                ]
+                ],
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +217,7 @@ class _ReportCard extends StatelessWidget {
                       overflow: TextOverflow.clip,
                     ),
                   ),
-                ]
+                ],
               ),
             ],
           ),
@@ -193,7 +238,10 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
       padding: const EdgeInsets.all(12),

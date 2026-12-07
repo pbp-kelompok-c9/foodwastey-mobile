@@ -57,5 +57,12 @@ ThemeData buildAppTheme() {
         side: const BorderSide(color: AppColors.accentDark, width: 2),
       ),
     ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: scheme.primary,
+      foregroundColor: scheme.onPrimary,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),  
+      ),
+    ),
   );
 }

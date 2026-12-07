@@ -23,10 +23,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _error;
   bool _loading = false;
 
+  /// Username yang profilnya sedang ditampilkan. Halaman ini bisa tetap hidup
+  /// sebagai tab, jadi profil dimuat ulang setiap kali akun yang login berganti.
+  String? _shownFor;
+
   @override
-  void initState() {
-    super.initState();
-    if (context.read<AuthService>().isLoggedIn) _load();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final username = context.watch<AuthService>().account?.username;
+    if (username == _shownFor) return;
+    _shownFor = username;
+    _profile = null;
+    _error = null;
+    if (username != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
   }
 
   Future<void> _load() async {
@@ -51,12 +64,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (updated != null && mounted) setState(() => _profile = updated);
   }
 
-  Future<void> _login() async {
-    final ok = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
-    if (ok == true && mounted) _load();
-  }
+  // Setelah login berhasil, profil dimuat otomatis lewat didChangeDependencies.
+  void _login() => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
 
   @override
   Widget build(BuildContext context) {
