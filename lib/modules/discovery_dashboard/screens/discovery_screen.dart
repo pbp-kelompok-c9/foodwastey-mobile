@@ -1,0 +1,322 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/api_client.dart';
+import '../../auth/services/auth_service.dart';
+import '../models/discovery_report.dart';
+import '../services/discovery_dashboard_service.dart';
+import '../widgets/pickup_dialog.dart';
+
+class DiscoveryScreen extends StatefulWidget {
+  const DiscoveryScreen({super.key});
+
+  @override
+  State<DiscoveryScreen> createState() => _DiscoveryScreenState();
+}
+
+class _DiscoveryScreenState extends State<DiscoveryScreen> {
+  final TextEditingController searchController =
+      TextEditingController();
+
+  late Future<List<DiscoveryReport>> discoveryFuture;
+
+  bool pickupInProgress = false;
+
+  @override
+  void initState() {
+    super.initState();
+    discoveryFuture = DiscoveryDashboardService.fetchDiscovery();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> refreshDiscovery() async {
+    setState(() {
+      discoveryFuture = DiscoveryDashboardService.fetchDiscovery(
+        keyword: searchController.text.trim(),
+      );
+    });
+
+    try {
+      await discoveryFuture;
+    } catch (_) {}
+  }
+
+  Future<void> startPickup(DiscoveryReport report) async {
+    final auth = context.read<AuthService>();
+
+    if (!auth.isLoggedIn || auth.api.token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Silakan login terlebih dahulu.'),
+        ),
+      );
+      return;
+    }
+
+    if (pickupInProgress) return;
+
+    setState(() {
+      pickupInProgress = true;
+    });
+
+    try {
+      final data = await DiscoveryDashboardService.startPickup(
+        auth.api,
+        report.id,
+      );
+
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) {
+          return PickupDialog(
+            foodName: report.foodName,
+            claimId: int.parse(data['claim_id'].toString()),
+            expiredAt: DateTime.parse(data['expired_at']),
+            serverNow: DateTime.parse(data['server_now']),
+          );
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      final message = e is ApiException
+          ? e.field('error') ?? e.message
+          : e.toString();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          pickupInProgress = false;
+        });
+
+        await refreshDiscovery();
+      }
+    }
+  }
+
+  Color statusColor(String status) {
+    switch (status) {
+      case 'AVAILABLE':
+        return Colors.green;
+      case 'DIPESAN':
+        return Colors.orange;
+      case 'MENUNGGU VERIFIKASI':
+        return Colors.blue;
+      case 'EXPIRED':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String formatDate(DateTime date) {
+    final local = date.toLocal();
+
+    return '${local.day}/${local.month}/${local.year} '
+        '${local.hour.toString().padLeft(2, '0')}:'
+        '${local.minute.toString().padLeft(2, '0')}';
+  }
+
+  Widget foodCard(DiscoveryReport report) {
+    final color = statusColor(report.status);
+
+    return Card(
+      key: ValueKey(report.id),
+      margin: const EdgeInsets.only(bottom: 12),
+      color: report.canClaim
+          ? null
+          : Colors.grey.withValues(alpha: 0.12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Text(
+                  report.foodName,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    report.status,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('Jumlah: ${report.foodPortion} porsi'),
+            const SizedBox(height: 6),
+            Text('Lokasi: ${report.location}'),
+            const SizedBox(height: 6),
+            Text('Acara: ${report.event}'),
+            const SizedBox(height: 6),
+            Text(
+              'Baik sebelum: ${formatDate(report.bestBefore)}',
+            ),
+            const SizedBox(height: 12),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 12),
+              title: const Text('Lihat Detail'),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    report.details.isEmpty
+                        ? 'Tidak ada detail tambahan.'
+                        : report.details,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: report.canClaim && !pickupInProgress
+                    ? () => startPickup(report)
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Ambil'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Discovery',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text('Temukan makanan yang tersedia'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: searchController,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => refreshDiscovery(),
+                decoration: InputDecoration(
+                  hintText: 'Cari makanan...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.arrow_forward),
+                    onPressed: refreshDiscovery,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: FutureBuilder<List<DiscoveryReport>>(
+            future: discoveryFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState ==
+                  ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              if (snapshot.hasError || !snapshot.hasData) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text('Gagal memuat data Discovery'),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: refreshDiscovery,
+                        child: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              final reports = snapshot.data!;
+
+              return RefreshIndicator(
+                onRefresh: refreshDiscovery,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                  ),
+                  children: [
+                    if (reports.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Center(
+                          child: Text('Tidak ada makanan ditemukan'),
+                        ),
+                      ),
+                    ...reports.map(foodCard),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
