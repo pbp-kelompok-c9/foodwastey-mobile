@@ -1,0 +1,45 @@
+format_version: '25'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: flutter
+
+tools:
+  java: openjdk-21.0.2
+  flutter: 3.50.1-stable
+
+trigger_map:
+  - push_branch: main
+    workflow: android_release
+  - pull_request_source_branch: '*'
+    pull_request_target_branch: main
+    workflow: checks
+
+workflows:
+  checks:
+    steps:
+      - git-clone: {}
+      - script@1:
+          title: Analyze and test Flutter
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                flutter pub get
+                flutter analyze --no-fatal-infos
+                flutter test
+
+  android_release:
+    before_run:
+      - checks
+    steps:
+      - script@1:
+          title: Build release APK
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                flutter build apk --release
+                mkdir -p "$BITRISE_DEPLOY_DIR"
+                cp build/app/outputs/flutter-apk/app-release.apk "$BITRISE_DEPLOY_DIR/app-release.apk"
+      - deploy-to-bitrise-io@2:
+          inputs:
+            - notify_user_groups: none
