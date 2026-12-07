@@ -24,4 +24,8 @@ class ReportService extends ChangeNotifier {
   Future<void> createReport(Map<String, dynamic> data) async {
     await api.post('/api/reports/', data);
   }
+
+  Future<void> deleteReport(String id) async {
+    await api.delete('/api/reports/$id/');
+  }
 }

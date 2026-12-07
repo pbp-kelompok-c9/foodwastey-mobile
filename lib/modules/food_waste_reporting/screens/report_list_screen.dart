@@ -3,8 +3,10 @@ import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_fo
 import 'package:foodwastey_mobile/modules/food_waste_reporting/services/report_service.dart';
 import 'package:provider/provider.dart';
 
+import '../../auth/screens/login_screen.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/report.dart';
+import 'report_detail_page.dart';
 
 class ReportListScreen extends StatefulWidget {
   const ReportListScreen({super.key});
@@ -36,9 +38,9 @@ class _ReportListScreenState extends State<ReportListScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final auth = Provider.of<AuthService>(context); // mendengarkan perubahan
+    final auth = Provider.of<AuthService>(context); 
     final loggedIn =
-        auth.api.token != null; // ganti dengan isLoggedIn kalau ada
+        auth.api.token != null; 
 
     if (_wasLoggedIn != loggedIn) {
       _wasLoggedIn = loggedIn;
@@ -47,6 +49,10 @@ class _ReportListScreenState extends State<ReportListScreen> {
           : Future.value(<Report>[]);
     }
   }
+
+   void _login() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const LoginScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -57,16 +63,33 @@ class _ReportListScreenState extends State<ReportListScreen> {
       appBar: AppBar(title: const Text('Laporan Anda')),
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
-              onPressed: () => Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => ReportFormPage())),
+              onPressed: () async {
+                final changed = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ReportFormPage(),
+                  ),
+                );
+                if (changed == true) _reload();
+              },
               icon: const Icon(Icons.add),
               label: const Text('Buat Laporan'),
             )
           : null,
       body: !canCreate ?
-           const Center(
-            child: Text('Masuk untuk membuat laporan.', textAlign: TextAlign.center),
-           )
+           Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Masuk untuk membuat dan melihat laporan.'),
+                    const SizedBox(height: 12),
+                    FilledButton(onPressed: _login, child: const Text('Masuk')),
+                  ],
+                ),
+              ),
+            )
         : FutureBuilder<List<Report>>(
         future: _future,
         builder: (context, snapshot) {
@@ -143,7 +166,7 @@ class _ReportListScreenState extends State<ReportListScreen> {
                             childAspectRatio: 0.85,
                           ),
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => _ReportCard(report: reports[index]),
+                        (context, index) => _ReportCard(report: reports[index], onChanged: _reload),
                         childCount: reports.length,
                       ),
                     ),
@@ -159,15 +182,22 @@ class _ReportListScreenState extends State<ReportListScreen> {
 
 class _ReportCard extends StatelessWidget {
   final Report report;
-  const _ReportCard({required this.report});
+  const _ReportCard({required this.report, this.onChanged});
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          // untuk membuka detail nanti
+        onTap: () async {
+          final changed = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ReportDetailPage(report: report),
+            ),
+          );
+          if (changed == true) onChanged?.call();
         },
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -184,22 +214,25 @@ class _ReportCard extends StatelessWidget {
                 style: TextStyle(fontWeight: FontWeight(900), fontSize: 16),
               ),
               Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(Icons.food_bank, size: 16),
-                  Text("${report.foodPortion} porsi "),
+                  Text(" ${report.foodPortion} porsi "),
                   const Icon(Icons.warning, size: 16),
                   Text(
-                    "${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",
+                    " ${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",
                   ),
                 ],
               ),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(Icons.location_pin, size: 16),
                   Expanded(
                     child: Text(
-                      report.location,
+                      " ${report.location}",
                       maxLines: 2,
                       overflow: TextOverflow.clip,
                     ),
@@ -207,12 +240,13 @@ class _ReportCard extends StatelessWidget {
                 ],
               ),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(Icons.map_outlined, size: 16),
                   Expanded(
                     child: Text(
-                      report.eventLabel,
+                      " ${report.eventLabel}",
                       maxLines: 2,
                       overflow: TextOverflow.clip,
                     ),

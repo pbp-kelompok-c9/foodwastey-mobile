@@ -12,6 +12,7 @@ class AppColors {
   static const accentLight = Color(0xFFEEF2EA);
   static const accentLightActive = Color(0xFFCCD5BC);
   static const white = Color(0xFFEEF2EA); // White Alternative
+  static const semanticRed = Color(0xFF973838);
 }
 
 ThemeData buildAppTheme() {
@@ -39,6 +40,8 @@ ThemeData buildAppTheme() {
       filled: true,
       fillColor: AppColors.white,
       border: border,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      floatingLabelStyle: TextStyle(fontWeight: FontWeight(900), color: AppColors.inkDarker),
       enabledBorder: border,
       focusedBorder: border.copyWith(
           borderSide: const BorderSide(color: AppColors.accentDark, width: 2)),
@@ -46,7 +49,7 @@ ThemeData buildAppTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
     cardTheme: CardThemeData(
@@ -62,6 +65,13 @@ ThemeData buildAppTheme() {
       foregroundColor: scheme.onPrimary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),  
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: AppColors.accentDark, width: 2),
+        ),
       ),
     ),
   );
