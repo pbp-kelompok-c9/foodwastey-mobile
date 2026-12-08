@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/report.dart';
 import '../services/report_service.dart';
+import '../widgets/report_image.dart';
 import 'report_form_page.dart';
 
 class ReportDetailPage extends StatelessWidget {
@@ -59,12 +60,27 @@ class ReportDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // SizedBox(height: 220, child: buildReportImage(report.picture)),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.accentDark,
+                          width: 2,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: ReportImage(
+                        picture: report.picture,
+                        width: double.infinity,
+                        height: 150,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     InputDecorator(
                       decoration: const InputDecoration(labelText: "Jenis Makanan"),
                       child: Text(report.foodName),

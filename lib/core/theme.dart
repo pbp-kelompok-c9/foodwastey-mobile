@@ -6,6 +6,7 @@ class AppColors {
   static const paper = Color(0xFFFDECD8);
   static const ink = Color(0xFF6D3510);
   static const inkDarker = Color(0xFF261306); // Black Alternative
+  static const accent = Color(0xFFa5b17c);
   static const accentDark = Color(0xFF597828);
   static const accentDarkDeep = Color(0xFF435A1E);
   static const accentDarkActive = Color(0xFF283612);
