@@ -29,12 +29,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (_) {}
   }
 
-  Widget summaryCard(
-    String title,
-    int value,
-    IconData icon,
-    Color color,
-  ) {
+  Widget summaryCard(String title, int value, IconData icon, Color color) {
     return Card(
       elevation: 0,
       color: color.withValues(alpha: 0.1),
@@ -74,29 +69,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            if (data.isEmpty)
-              const Text('Belum ada data'),
+            if (data.isEmpty) const Text('Belum ada data'),
             ...data.map((item) {
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        item[key]?.toString() ?? '-',
-                      ),
-                    ),
+                    Expanded(child: Text(item[key]?.toString() ?? '-')),
                     Text(
                       item['jumlah'].toString(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -114,9 +99,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       future: dashboardFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError || !snapshot.hasData) {
@@ -124,11 +107,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: Colors.red,
-                ),
+                const Icon(Icons.error_outline, size: 48, color: Colors.red),
                 const SizedBox(height: 12),
                 const Text('Gagal memuat data Dashboard'),
                 const SizedBox(height: 12),
@@ -151,14 +130,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               const Text(
                 'Dashboard',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
               ),
-              const Text(
-                'Ringkasan pengelolaan food waste',
-              ),
+              const Text('Ringkasan pengelolaan food waste'),
               const SizedBox(height: 20),
               Row(
                 children: [
@@ -194,11 +168,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 'handling_status',
               ),
               const SizedBox(height: 8),
-              statisticsCard(
-                'Tindak Lanjut',
-                data.tindakLanjut,
-                'follow_up',
-              ),
+              statisticsCard('Tindak Lanjut', data.tindakLanjut, 'follow_up'),
             ],
           ),
         );

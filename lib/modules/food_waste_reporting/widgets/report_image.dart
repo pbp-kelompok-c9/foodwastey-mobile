@@ -30,7 +30,9 @@ class ReportImage extends StatelessWidget {
           width: double.infinity,
           height: 150,
           alignment: Alignment.center,
-          child: Center(child: Text('Tidak ada foto', textAlign: TextAlign.center)),
+          child: Center(
+            child: Text('Tidak ada foto', textAlign: TextAlign.center),
+          ),
         );
 
     final p = picture;

@@ -1,4 +1,7 @@
+import 'package:foodwastey_mobile/widgets/main_shell.dart';
+
 import '../modules/event_management/screens/event_management_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +12,7 @@ import '../modules/auth/screens/register_screen.dart';
 import '../modules/auth/screens/user_list_screen.dart';
 import '../modules/auth/services/auth_service.dart';
 import '../modules/discovery_dashboard/screens/discovery_dashboard_screen.dart';
+import '../modules/food_waste_reporting/screens/report_list_screen.dart';
 
 /// Navigasi utama aplikasi. Setiap modul menambahkan ListTile ke bagiannya.
 class AppDrawer extends StatelessWidget {
@@ -42,11 +46,14 @@ class AppDrawer extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Text('FoodWastey',
-                    style: TextStyle(
-                        color: AppColors.accentLight,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold)),
+                const Text(
+                  'FoodWastey',
+                  style: TextStyle(
+                    color: AppColors.accentLight,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 Text(
                   account == null
                       ? 'Kurangi makanan terbuang di setiap acara.'
@@ -66,12 +73,12 @@ class AppDrawer extends StatelessWidget {
           ),
 
           // ---- Modul lain (Event, Reporting, Management, Discovery) tambahkan di sini.
-                    ListTile(
+          ListTile(
             leading: const Icon(Icons.event_outlined),
             title: const Text('Event Management'),
             onTap: () => _push(context, const EventManagementScreen()),
           ),
-ListTile(
+          ListTile(
             leading: const Icon(Icons.report),
             title: const Text('Laporan'),
             onTap: () => _push(context, const ReportListScreen()),
@@ -80,10 +87,7 @@ ListTile(
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
             title: const Text('Discovery & Dashboard'),
-            onTap: () => _push(
-              context,
-              const DiscoveryDashboardScreen(),
-            ),
+            onTap: () => _push(context, const DiscoveryDashboardScreen()),
           ),
 
           const Divider(),

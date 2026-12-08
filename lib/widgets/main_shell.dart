@@ -8,7 +8,11 @@ import '../screens/home_screen.dart';
 
 /// Satu tab di bottom navigation bar.
 class NavTab {
-  const NavTab({required this.label, required this.icon, required this.builder});
+  const NavTab({
+    required this.label,
+    required this.icon,
+    required this.builder,
+  });
 
   final String label;
   final IconData icon;
@@ -24,13 +28,32 @@ class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
   static final tabs = <NavTab>[
-    NavTab(label: 'Beranda', icon: Icons.home_outlined, builder: (_) => const HomeScreen()),
-    NavTab(label: 'Acara', icon: Icons.map_outlined, builder: (_) => const EventManagementScreen()),
     NavTab(
-        label: 'Laporan', icon: Icons.assignment_outlined, builder: (_) => const ReportListScreen()),
+      label: 'Beranda',
+      icon: Icons.home_outlined,
+      builder: (_) => const HomeScreen(),
+    ),
+    NavTab(
+      label: 'Acara',
+      icon: Icons.map_outlined,
+      builder: (_) => const EventManagementScreen(),
+    ),
+    NavTab(
+      label: 'Laporan',
+      icon: Icons.assignment_outlined,
+      builder: (_) => const ReportListScreen(),
+    ),
     // Ganti dengan halaman modul Discovery & Dashboard setelah branch-nya di-merge.
-    NavTab(label: 'Dashboard', icon: Icons.bar_chart, builder: (_) => const _DashboardPlaceholder()),
-    NavTab(label: 'Profil', icon: Icons.account_circle_outlined, builder: (_) => const ProfileScreen()),
+    NavTab(
+      label: 'Dashboard',
+      icon: Icons.bar_chart,
+      builder: (_) => const _DashboardPlaceholder(),
+    ),
+    NavTab(
+      label: 'Profil',
+      icon: Icons.account_circle_outlined,
+      builder: (_) => const ProfileScreen(),
+    ),
   ];
 
   /// Pindah ke tab [index] dari halaman mana pun di dalam shell (mis. dari drawer).
@@ -48,9 +71,9 @@ class _MainShellState extends State<MainShell> {
   final _visited = <int>{0};
 
   void _select(int index) => setState(() {
-        _index = index;
-        _visited.add(index);
-      });
+    _index = index;
+    _visited.add(index);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +88,9 @@ class _MainShellState extends State<MainShell> {
           index: _index,
           children: [
             for (var i = 0; i < MainShell.tabs.length; i++)
-              _visited.contains(i) ? MainShell.tabs[i].builder(context) : const SizedBox.shrink(),
+              _visited.contains(i)
+                  ? MainShell.tabs[i].builder(context)
+                  : const SizedBox.shrink(),
           ],
         ),
         bottomNavigationBar: AppBottomNavBar(
@@ -119,7 +144,11 @@ class AppBottomNavBar extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.tab, required this.selected, required this.onTap});
+  const _NavItem({
+    required this.tab,
+    required this.selected,
+    required this.onTap,
+  });
 
   final NavTab tab;
   final bool selected;

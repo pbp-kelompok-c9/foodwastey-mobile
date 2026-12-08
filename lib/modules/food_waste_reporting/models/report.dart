@@ -6,7 +6,7 @@ class Report {
     required this.foodPortion,
     required this.bestBefore,
     required this.location,
-    required this.relatedEventId, 
+    required this.relatedEventId,
     required this.event,
     required this.eventLabel,
     required this.pickupOption,
@@ -30,20 +30,19 @@ class Report {
   final DateTime createdAt;
   final String? picture;
 
-
   factory Report.fromJson(Map<String, dynamic> json) => Report(
-        id: json['id'] as String,
-        reportedByUsername: json['reported_by_username'] as String,
-        foodName: json['food_name'] as String,
-        foodPortion: json['food_portion'] as int,
-        bestBefore: DateTime.parse(json['best_before'] as String).toLocal(),
-        location: json['location'] as String,
-        relatedEventId: json['related_event']?.toString(),
-        event: json['event'] as String,
-        eventLabel: json['event_label'] as String,
-        pickupOption: json['pickup_option'] as String,
-        details: json['details'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
-        picture: json['picture'] as String?,
-      );
+    id: json['id'] as String,
+    reportedByUsername: json['reported_by_username'] as String,
+    foodName: json['food_name'] as String,
+    foodPortion: json['food_portion'] as int,
+    bestBefore: DateTime.parse(json['best_before'] as String).toLocal(),
+    location: json['location'] as String,
+    relatedEventId: json['related_event']?.toString(),
+    event: json['event'] as String,
+    eventLabel: json['event_label'] as String,
+    pickupOption: json['pickup_option'] as String,
+    details: json['details'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+    picture: json['picture'] as String?,
+  );
 }

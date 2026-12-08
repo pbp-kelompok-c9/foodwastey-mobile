@@ -19,10 +19,18 @@ class ReportService extends ChangeNotifier {
         .toList();
   }
 
-  Future<void> updateReport(String id, Map<String, dynamic> changes, XFile? image) async {
-    final request = http.MultipartRequest("PATCH", Uri.parse('${api.baseUrl}/api/reports/$id/'))
-      ..headers['Accept'] = 'application/json'
-      ..headers['Authorization'] = 'Token ${api.token}';
+  Future<void> updateReport(
+    String id,
+    Map<String, dynamic> changes,
+    XFile? image,
+  ) async {
+    final request =
+        http.MultipartRequest(
+            "PATCH",
+            Uri.parse('${api.baseUrl}/api/reports/$id/'),
+          )
+          ..headers['Accept'] = 'application/json'
+          ..headers['Authorization'] = 'Token ${api.token}';
 
     changes.forEach((key, value) {
       request.fields[key] = value?.toString() ?? ''; // '' = null di DRF

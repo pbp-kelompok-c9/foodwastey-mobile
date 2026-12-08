@@ -15,22 +15,13 @@ class DiscoveryDashboardScreen extends StatelessWidget {
           title: const Text('Discovery & Dashboard'),
           bottom: const TabBar(
             tabs: [
-              Tab(
-                icon: Icon(Icons.search),
-                text: 'Discovery',
-              ),
-              Tab(
-                icon: Icon(Icons.dashboard_outlined),
-                text: 'Dashboard',
-              ),
+              Tab(icon: Icon(Icons.search), text: 'Discovery'),
+              Tab(icon: Icon(Icons.dashboard_outlined), text: 'Dashboard'),
             ],
           ),
         ),
         body: const TabBarView(
-          children: [
-            DiscoveryScreen(),
-            DashboardScreen(),
-          ],
+          children: [DiscoveryScreen(), DashboardScreen()],
         ),
       ),
     );

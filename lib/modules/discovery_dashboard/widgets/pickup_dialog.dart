@@ -47,23 +47,19 @@ class _PickupDialogState extends State<PickupDialog> {
     updateTimer();
 
     if (remainingSeconds > 0) {
-      timer = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => updateTimer(),
-      );
+      timer = Timer.periodic(const Duration(seconds: 1), (_) => updateTimer());
     }
   }
 
   void updateTimer() {
-    final remaining = widget.expiredAt
-        .difference(widget.serverNow)
-        .inMilliseconds - stopwatch.elapsedMilliseconds;
+    final remaining =
+        widget.expiredAt.difference(widget.serverNow).inMilliseconds -
+        stopwatch.elapsedMilliseconds;
 
     if (!mounted) return;
 
     setState(() {
-      remainingSeconds =
-          remaining > 0 ? (remaining / 1000).ceil() : 0;
+      remainingSeconds = remaining > 0 ? (remaining / 1000).ceil() : 0;
     });
 
     if (remainingSeconds == 0) {
@@ -90,9 +86,7 @@ class _PickupDialogState extends State<PickupDialog> {
     });
 
     try {
-      final file = await FilePicker.pickFile(
-        type: FileType.image,
-      );
+      final file = await FilePicker.pickFile(type: FileType.image);
 
       if (file == null || !mounted) return;
 
@@ -152,8 +146,7 @@ class _PickupDialogState extends State<PickupDialog> {
     });
 
     try {
-      final result =
-          await DiscoveryDashboardService.uploadProof(
+      final result = await DiscoveryDashboardService.uploadProof(
         auth.api,
         widget.claimId,
         photoBytes!,
@@ -165,8 +158,7 @@ class _PickupDialogState extends State<PickupDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result['message']?.toString() ??
-                'Foto berhasil diunggah.',
+            result['message']?.toString() ?? 'Foto berhasil diunggah.',
           ),
           backgroundColor: Colors.green,
         ),
@@ -227,9 +219,7 @@ class _PickupDialogState extends State<PickupDialog> {
                 style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.bold,
-                  color: remainingSeconds <= 60
-                      ? Colors.red
-                      : Colors.green,
+                  color: remainingSeconds <= 60 ? Colors.red : Colors.green,
                 ),
               ),
               const SizedBox(height: 12),
@@ -249,62 +239,42 @@ class _PickupDialogState extends State<PickupDialog> {
                     width: double.infinity,
                     fit: BoxFit.contain,
                     errorBuilder: (_, _, _) {
-                      return const Text(
-                        'Preview foto tidak tersedia.',
-                      );
+                      return const Text('Preview foto tidak tersedia.');
                     },
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  photoName ?? '',
-                  textAlign: TextAlign.center,
-                ),
+                Text(photoName ?? '', textAlign: TextAlign.center),
                 const SizedBox(height: 12),
               ],
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: expired || busy
-                      ? null
-                      : pickPhoto,
+                  onPressed: expired || busy ? null : pickPhoto,
                   icon: const Icon(Icons.image_outlined),
-                  label: Text(
-                    photoBytes == null
-                        ? 'Pilih Foto'
-                        : 'Ganti Foto',
-                  ),
+                  label: Text(photoBytes == null ? 'Pilih Foto' : 'Ganti Foto'),
                 ),
               ),
               const Text(
                 'Ukuran maksimal 5 MB',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: expired ||
-                          photoBytes == null ||
-                          busy
+                  onPressed: expired || photoBytes == null || busy
                       ? null
                       : uploadPhoto,
                   icon: isUploading
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.upload_file),
                   label: Text(
-                    isUploading
-                        ? 'Mengunggah...'
-                        : 'Upload Foto Bukti',
+                    isUploading ? 'Mengunggah...' : 'Upload Foto Bukti',
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green.shade700,
@@ -316,9 +286,7 @@ class _PickupDialogState extends State<PickupDialog> {
                 const SizedBox(height: 12),
                 Text(
                   errorMessage!,
-                  style: const TextStyle(
-                    color: Colors.red,
-                  ),
+                  style: const TextStyle(color: Colors.red),
                   textAlign: TextAlign.center,
                 ),
               ],

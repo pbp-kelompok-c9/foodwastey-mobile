@@ -17,11 +17,18 @@ class ErrorBanner extends StatelessWidget {
         color: scheme.errorContainer,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(children: [
-        Icon(Icons.error_outline, color: scheme.onErrorContainer),
-        const SizedBox(width: 8),
-        Expanded(child: Text(message!, style: TextStyle(color: scheme.onErrorContainer))),
-      ]),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline, color: scheme.onErrorContainer),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message!,
+              style: TextStyle(color: scheme.onErrorContainer),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
