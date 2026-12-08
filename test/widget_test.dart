@@ -89,6 +89,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
+    // Drawer berada di atas bottom navbar sehingga item paling bawah perlu digulir.
+    await tester.scrollUntilVisible(find.text('Daftar'), 100,
+        scrollable: find.descendant(of: find.byType(Drawer), matching: find.byType(Scrollable)));
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
 

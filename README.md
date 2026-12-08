@@ -91,6 +91,13 @@ Untuk modul lain, gunakan klien yang sama: `context.read<AuthService>().api.get(
 | POST | `/api/auth/login/` | Publik | Login, mengembalikan `token` dan `user` (termasuk peran `is_eo`, `is_admin`) |
 | POST | `/api/auth/logout/` | Login | Logout dan mencabut token |
 | GET | `/api/auth/me/` | Login | Akun sendiri (memulihkan sesi saat aplikasi dibuka) |
+| GET | `/api/auth/profile/` | Login | Profil sendiri termasuk kontak (nomor HP, ID LINE) |
+| PATCH | `/api/auth/profile/` | Login | Ubah profil (`display_name`, `city`, `bio`, `phone`, `line_id`); hanya field yang dikirim yang berubah |
+| POST | `/api/auth/delete-account/` | Login | Hapus akun dengan konfirmasi `confirm_username`; ditolak untuk admin dan akun yang masih memiliki acara |
+| GET | `/api/auth/users/?q=&kota=&page=` | Publik | Direktori pengguna aktif (12 per halaman) beserta daftar kota; kontak hanya dikirim bila sudah login |
+| GET | `/api/auth/users/<username>/` | Publik | Profil publik pengguna; kontak hanya dikirim bila sudah login |
+
+Halaman Flutter modul ini: Masuk, Daftar, Profil saya, Ubah profil, Hapus akun, Direktori pengguna, dan Detail pengguna. Bila request modul mana pun mendapat respons 401 (token dicabut atau akun dihapus), sesi di aplikasi otomatis diakhiri.
 
 <!-- Modul lain: tambahkan tabel endpoint masing-masing di bawah ini. -->
 
@@ -109,4 +116,10 @@ Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, men
 
 ## ⬇️ Tautan APK
 
-Tautan APK menyusul.
+[Unduh APK Android — Preview 1](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/download/v1.0.0-preview.1/app-release.apk) · [Catatan rilis](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/tag/v1.0.0-preview.1).
+
+APK preview sudah lolos analisis Flutter, tes otomatis, dan build Android. Pengujian di perangkat fisik serta konfigurasi Bitrise belum diverifikasi.
+
+## Event Management mobile
+
+Modul Acara menyediakan daftar dan pencarian, detail, tambah/edit, serta hapus acara melalui API Django REST Framework. Hak kelola mengikuti EO/pemilik acara dan superuser; waktu ditampilkan dalam WIB. [Endpoint, desain, dan panduan integrasi](docs/event-management.md).

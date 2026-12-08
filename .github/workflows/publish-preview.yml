@@ -1,0 +1,33 @@
+name: Publish verified Android preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-preview.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download verified APK
+        run: gh run download 47615440610 --name foodwastey-release-apk --dir apk
+      - name: Verify APK checksum
+        run: echo '35296ec435f852b599f83da965950a78183bd5c1a4eecb84b3a6570101210bb7  apk/app-release.apk' | sha256sum --check
+      - name: Publish Android preview
+        run: >-
+          gh release create v1.0.0-preview.1 apk/app-release.apk
+          --target 8b12e4ce7980d026302e54ff4cf7d311dd08480a
+          --title 'FoodWastey Android Preview 1'
+          --prerelease
+          --notes 'APK universal Android dari commit 8b12e4c. Analisis Flutter, seluruh tes, build release, dan checksum berhasil diperiksa. Build: https://github.com/pbp-kelompok-c9/foodwastey-mobile/actions/runs/47615440610 . APK memakai signing debug bawaan proyek untuk pengujian kuliah. Pengujian di HP dan konfigurasi Bitrise belum diverifikasi.'

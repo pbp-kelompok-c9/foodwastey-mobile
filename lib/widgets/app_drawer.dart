@@ -1,10 +1,12 @@
+import '../modules/event_management/screens/event_management_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../modules/auth/screens/login_screen.dart';
+import '../modules/auth/screens/profile_screen.dart';
 import '../modules/auth/screens/register_screen.dart';
+import '../modules/auth/screens/user_list_screen.dart';
 import '../modules/auth/services/auth_service.dart';
 import '../modules/discovery_dashboard/screens/discovery_dashboard_screen.dart';
 
@@ -57,14 +59,22 @@ class AppDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Beranda'),
-            onTap: () => Navigator.of(context).popUntil((r) => r.isFirst),
+            onTap: () {
+              Navigator.of(context).pop(); // tutup drawer
+              MainShell.goTo(context, 0);
+            },
           ),
 
           // ---- Modul lain (Event, Reporting, Management, Discovery) tambahkan di sini.
-          ListTile(
+                    ListTile(
+            leading: const Icon(Icons.event_outlined),
+            title: const Text('Event Management'),
+            onTap: () => _push(context, const EventManagementScreen()),
+          ),
+ListTile(
             leading: const Icon(Icons.report),
             title: const Text('Laporan'),
-            onTap: () => _push(context, const ReportScreen()),
+            onTap: () => _push(context, const ReportListScreen()),
           ),
 
           ListTile(
@@ -78,13 +88,23 @@ class AppDrawer extends StatelessWidget {
 
           const Divider(),
           // ---- Modul User & Authentication
-          if (auth.isLoggedIn)
+          ListTile(
+            leading: const Icon(Icons.people_outline),
+            title: const Text('Direktori pengguna'),
+            onTap: () => _push(context, const UserListScreen()),
+          ),
+          if (auth.isLoggedIn) ...[
+            ListTile(
+              leading: const Icon(Icons.account_circle_outlined),
+              title: const Text('Profil saya'),
+              onTap: () => _push(context, const ProfileScreen()),
+            ),
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text('Logout'),
               onTap: () => _logout(context),
-            )
-          else ...[
+            ),
+          ] else ...[
             ListTile(
               leading: const Icon(Icons.login),
               title: const Text('Masuk'),
@@ -96,7 +116,6 @@ class AppDrawer extends StatelessWidget {
               onTap: () => _push(context, const RegisterScreen()),
             ),
           ],
-        
         ],
       ),
     );
