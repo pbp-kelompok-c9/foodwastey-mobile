@@ -27,9 +27,9 @@ class ReportDetailPage extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
+            child: Text(
               'Hapus',
-              style: TextStyle(color: AppColors.semanticRed),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
         ],
@@ -152,8 +152,8 @@ class ReportDetailPage extends StatelessWidget {
                         icon: const Icon(Icons.delete),
                         label: const Text('Hapus'),
                         style: ButtonStyle(
-                          backgroundColor: const WidgetStatePropertyAll(
-                            AppColors.semanticRed,
+                          backgroundColor: WidgetStatePropertyAll(
+                            Theme.of(context).colorScheme.error,
                           ),
                         ),
                       ),
