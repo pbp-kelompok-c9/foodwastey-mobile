@@ -1,10 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme.dart';
 import '../../event_management/models/event.dart';
 import '../../event_management/services/event_service.dart';
 import '../models/report.dart';
 import '../services/report_service.dart';
+import '../widgets/report_image.dart';
 
 class ReportFormPage extends StatefulWidget {
   const ReportFormPage({super.key, this.report});
@@ -141,21 +146,39 @@ class _ReportFormPageState extends State<ReportFormPage> {
       await context.read<ReportService>().updateReport(
         widget.report!.id!,
         changes,
+        _pickedImage,
       );
     } else {
       final eventId = _relatedEventId == null ? null : int.tryParse(_relatedEventId!);
-      await context.read<ReportService>().createReport({
-        'food_name': _foodName.text.trim(),
-        'food_portion': int.parse(_portion.text.trim()),
-        'best_before': _bestBefore!.toUtc().toIso8601String(),
-        'location': _location.text.trim(),
-        'related_event': eventId,
-        'pickup_option': _pickupOption,
-        'details': _details.text.trim(),
-        if (eventId == null) 'event': _eventText.text.trim(),
-      });
+      await context.read<ReportService>().createReport(
+        {
+          'food_name': _foodName.text.trim(),
+          'food_portion': int.parse(_portion.text.trim()),
+          'best_before': _bestBefore!.toUtc().toIso8601String(),
+          'location': _location.text.trim(),
+          'related_event': eventId,
+          'pickup_option': _pickupOption,
+          'details': _details.text.trim(),
+          if (eventId == null) 'event': _eventText.text.trim(),
+        },
+        _pickedImage,
+      );
     }
-    if (mounted) Navigator.pop(context, true);
+    if (mounted) {
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(_isEdit ? 'Laporan berhasil diperbarui!' : 'Laporan berhasil ditambahkan!', style: TextStyle(fontWeight: FontWeight(900))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Lanjut'),
+            ),
+          ],
+        ),
+      );
+      if (mounted) Navigator.pop(context, true);
+    }
   }
 
   Future<void> _onSubmit() async {
@@ -177,6 +200,52 @@ class _ReportFormPageState extends State<ReportFormPage> {
     }
   }
 
+  final _picker = ImagePicker();
+  XFile? _pickedImage;
+  Uint8List? _pickedBytes; // untuk preview (jalan di web dan Android)
+
+  Future<void> _pickImage(ImageSource source) async {
+    final file = await _picker.pickImage(
+      source: source,
+      maxWidth: 1280, // kecilkan ukuran sebelum upload
+      imageQuality: 80,
+    );
+    if (file == null) return; // user membatalkan
+    final bytes = await file.readAsBytes();
+    setState(() {
+      _pickedImage = file;
+      _pickedBytes = bytes;
+    });
+  }
+
+  void _showSourceSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Pilih foto dari galeri'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Ambil foto dengan kamera'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -191,6 +260,47 @@ class _ReportFormPageState extends State<ReportFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  InkWell(
+                    onTap: _showSourceSheet,
+                    child: Container(
+                      height: 180,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: _pickedBytes != null
+                          ? Image.memory(
+                              _pickedBytes!,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                            )
+                          : Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: AppColors.accentDark,
+                                  width: 2,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: ReportImage(
+                                picture: widget.report?.picture,
+                                width: double.infinity,
+                                height: 150,
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Ketuk untuk memilih foto',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 10),
+                  ),
+                  const SizedBox(height: 16),
                   TextFormField(
                     controller: _foodName,
                     decoration: const InputDecoration(

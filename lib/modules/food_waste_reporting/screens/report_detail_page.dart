@@ -15,7 +15,7 @@ class ReportDetailPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus laporan?'),
+        title: const Text('Hapus Laporan?', style: TextStyle(fontWeight: FontWeight(900))),
         content: Text('"${report.foodName}" akan dihapus permanen.'),
         actions: [
           TextButton(
@@ -24,7 +24,7 @@ class ReportDetailPage extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus'),
+            child: const Text('Hapus', style: TextStyle(color: AppColors.semanticRed)),
           ),
         ],
       ),
