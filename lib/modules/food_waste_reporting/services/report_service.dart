@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/api_client.dart';
 import '../models/report.dart';
@@ -17,12 +19,55 @@ class ReportService extends ChangeNotifier {
         .toList();
   }
 
-  Future<void> updateReport(String id, Map<String, dynamic> changes) async {
-    await api.patch('/api/reports/$id/', changes);
+  Future<void> updateReport(String id, Map<String, dynamic> changes, XFile? image) async {
+    final request = http.MultipartRequest("PATCH", Uri.parse('${api.baseUrl}/api/reports/$id/'))
+      ..headers['Accept'] = 'application/json'
+      ..headers['Authorization'] = 'Token ${api.token}';
+
+    changes.forEach((key, value) {
+      request.fields[key] = value?.toString() ?? ''; // '' = null di DRF
+    });
+
+    if (image != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'picture',
+          await image.readAsBytes(),
+          filename: image.name,
+        ),
+      );
+    }
+
+    final response = await http.Response.fromStream(await request.send());
+    if (response.statusCode >= 400) {
+      throw Exception('(${response.statusCode}) ${response.body}');
+    }
   }
 
-  Future<void> createReport(Map<String, dynamic> data) async {
-    await api.post('/api/reports/', data);
+  Future<void> createReport(Map<String, dynamic> data, XFile? image) async {
+    final request =
+        http.MultipartRequest("POST", Uri.parse('${api.baseUrl}/api/reports/'))
+          ..headers['Accept'] = 'application/json'
+          ..headers['Authorization'] = 'Token ${api.token}';
+
+    data.forEach((key, value) {
+      request.fields[key] = value?.toString() ?? ''; // '' = null di DRF
+    });
+
+    if (image != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'picture',
+          await image.readAsBytes(),
+          filename: image.name,
+        ),
+      );
+    }
+
+    final response = await http.Response.fromStream(await request.send());
+    if (response.statusCode >= 400) {
+      throw Exception('(${response.statusCode}) ${response.body}');
+    }
   }
 
   Future<void> deleteReport(String id) async {

@@ -3,9 +3,11 @@ import 'package:foodwastey_mobile/modules/food_waste_reporting/screens/report_fo
 import 'package:foodwastey_mobile/modules/food_waste_reporting/services/report_service.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/report.dart';
+import '../widgets/report_image.dart';
 import 'report_detail_page.dart';
 
 class ReportListScreen extends StatefulWidget {
@@ -38,9 +40,8 @@ class _ReportListScreenState extends State<ReportListScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final auth = Provider.of<AuthService>(context); 
-    final loggedIn =
-        auth.api.token != null; 
+    final auth = Provider.of<AuthService>(context);
+    final loggedIn = auth.api.token != null;
 
     if (_wasLoggedIn != loggedIn) {
       _wasLoggedIn = loggedIn;
@@ -50,7 +51,7 @@ class _ReportListScreenState extends State<ReportListScreen> {
     }
   }
 
-   void _login() =>
+  void _login() =>
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const LoginScreen()));
 
@@ -66,9 +67,7 @@ class _ReportListScreenState extends State<ReportListScreen> {
               onPressed: () async {
                 final changed = await Navigator.push<bool>(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const ReportFormPage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const ReportFormPage()),
                 );
                 if (changed == true) _reload();
               },
@@ -76,8 +75,8 @@ class _ReportListScreenState extends State<ReportListScreen> {
               label: const Text('Buat Laporan'),
             )
           : null,
-      body: !canCreate ?
-           Center(
+      body: !canCreate
+          ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -90,92 +89,91 @@ class _ReportListScreenState extends State<ReportListScreen> {
                 ),
               ),
             )
-        : FutureBuilder<List<Report>>(
-        future: _future,
-        builder: (context, snapshot) {
-          // circular progress indicator apabila sedang menunggu
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+          : FutureBuilder<List<Report>>(
+              future: _future,
+              builder: (context, snapshot) {
+                // circular progress indicator apabila sedang menunggu
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-          // tombol retry untuk error
-          if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      "Gagal memuat laporan: ${snapshot.error}",
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      onPressed: _reload,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Muat ulang'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          final all = snapshot.data ?? const <Report>[];
-          final reports = all
-              .where(
-                (report) => report.foodName.toLowerCase().contains(
-                  _query.toLowerCase(),
-                ),
-              )
-              .toList();
-
-          // default (memuat laporan)
-          return RefreshIndicator(
-            onRefresh: _reload,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                // search bar fixed position
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _SearchHeaderDelegate(
-                    onChanged: (v) => setState(() => _query = v),
-                  ),
-                ),
-                // jika hasil fetching laporan kosong (user belum pernah membuat laporan)
-                if (reports.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: _query.isNotEmpty
-                          ? const Text('Tidak ada laporan yang sesuai.')
-                          : const Text('Anda belum membuat laporan.'),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 0.85,
+                // tombol retry untuk error
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "Gagal memuat laporan: ${snapshot.error}",
+                            textAlign: TextAlign.center,
                           ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) => _ReportCard(report: reports[index], onChanged: _reload),
-                        childCount: reports.length,
+                          const SizedBox(height: 12),
+                          ElevatedButton.icon(
+                            onPressed: _reload,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Muat ulang'),
+                          ),
+                        ],
                       ),
                     ),
+                  );
+                }
+
+                final all = snapshot.data ?? const <Report>[];
+                final reports = all
+                    .where(
+                      (report) => report.foodName.toLowerCase().contains(
+                        _query.toLowerCase(),
+                      ),
+                    )
+                    .toList();
+
+                // default (memuat laporan)
+                return RefreshIndicator(
+                  onRefresh: _reload,
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      // search bar fixed position
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: _SearchHeaderDelegate(
+                          onChanged: (v) => setState(() => _query = v),
+                        ),
+                      ),
+                      // jika hasil fetching laporan kosong (user belum pernah membuat laporan)
+                      if (reports.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(
+                            child: _query.isNotEmpty
+                                ? const Text('Tidak ada laporan yang sesuai.')
+                                : const Text('Anda belum membuat laporan.'),
+                          ),
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.all(16),
+                          sliver: SliverGrid(
+                            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 300, 
+                              mainAxisExtent: 275, 
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                            ),
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) => _ReportCard(report: reports[index], onChanged: _reload,),
+                              childCount: reports.length,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 }
@@ -193,9 +191,7 @@ class _ReportCard extends StatelessWidget {
         onTap: () async {
           final changed = await Navigator.push<bool>(
             context,
-            MaterialPageRoute(
-              builder: (_) => ReportDetailPage(report: report),
-            ),
+            MaterialPageRoute(builder: (_) => ReportDetailPage(report: report)),
           );
           if (changed == true) onChanged?.call();
         },
@@ -204,24 +200,40 @@ class _ReportCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: Center(child: Icon(Icons.fastfood, size: 48)),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.accentDark,
+                    width: 2,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ReportImage(
+                  picture: report.picture,
+                  width: double.infinity,
+                  height: 150,
+                ),
               ),
-              Text(
-                report.foodName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight(900), fontSize: 16),
+              const SizedBox(height: 4),
+              Expanded(
+                child: Text(
+                  report.foodName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight(900), fontSize: 16),
+                ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(Icons.food_bank, size: 16),
-                  Text(" ${report.foodPortion} porsi "),
+                  Text(" ${report.foodPortion} porsi ", overflow: TextOverflow.ellipsis),
                   const Icon(Icons.warning, size: 16),
                   Text(
                     " ${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -233,8 +245,8 @@ class _ReportCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       " ${report.location}",
-                      maxLines: 2,
-                      overflow: TextOverflow.clip,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -247,8 +259,8 @@ class _ReportCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       " ${report.eventLabel}",
-                      maxLines: 2,
-                      overflow: TextOverflow.clip,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
