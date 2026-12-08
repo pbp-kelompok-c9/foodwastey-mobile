@@ -24,6 +24,7 @@ ThemeData buildAppTheme() {
     secondary: AppColors.ink,
     surface: AppColors.paper,
     onSurface: AppColors.inkDarker, // Text color
+    error: AppColors.semanticRed,
   );
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
