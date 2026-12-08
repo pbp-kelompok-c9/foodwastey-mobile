@@ -53,9 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _openRegister() async {
-    final username = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-    );
+    final username = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const RegisterScreen()));
     if (username != null) _username.text = username;
   }
 
@@ -74,15 +74,26 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(Icons.eco, size: 64, color: AppColors.accentDark),
+                    const Icon(
+                      Icons.eco,
+                      size: 64,
+                      color: AppColors.accentDark,
+                    ),
                     const SizedBox(height: 8),
-                    Text('FoodWastey',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: AppColors.accentDark, fontWeight: FontWeight.bold)),
+                    Text(
+                      'FoodWastey',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: AppColors.accentDark,
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
                     const SizedBox(height: 4),
-                    const Text('Masuk untuk melaporkan dan mengambil makanan.',
-                        textAlign: TextAlign.center),
+                    const Text(
+                      'Masuk untuk melaporkan dan mengambil makanan.',
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 24),
                     ErrorBanner(_error?.message),
                     TextFormField(
@@ -94,8 +105,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         prefixIcon: const Icon(Icons.person_outline),
                         errorText: _error?.field('username'),
                       ),
-                      validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? 'Username wajib diisi.' : null,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? 'Username wajib diisi.'
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -108,20 +120,27 @@ class _LoginScreenState extends State<LoginScreen> {
                         prefixIcon: const Icon(Icons.lock_outline),
                         errorText: _error?.field('password'),
                         suffixIcon: IconButton(
-                          tooltip: _obscure ? 'Tampilkan password' : 'Sembunyikan password',
-                          icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                          tooltip: _obscure
+                              ? 'Tampilkan password'
+                              : 'Sembunyikan password',
+                          icon: Icon(
+                            _obscure ? Icons.visibility : Icons.visibility_off,
+                          ),
                           onPressed: () => setState(() => _obscure = !_obscure),
                         ),
                       ),
-                      validator: (v) =>
-                          (v == null || v.isEmpty) ? 'Password wajib diisi.' : null,
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? 'Password wajib diisi.'
+                          : null,
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _loading ? null : _submit,
                       child: _loading
                           ? const SizedBox.square(
-                              dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Masuk'),
                     ),
                     const SizedBox(height: 8),

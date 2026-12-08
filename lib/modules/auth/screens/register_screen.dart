@@ -41,13 +41,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
     try {
       final message = await context.read<AuthService>().register(
-            username: _username.text.trim(),
-            email: _email.text.trim(),
-            password1: _password1.text,
-            password2: _password2.text,
-          );
+        username: _username.text.trim(),
+        email: _email.text.trim(),
+        password1: _password1.text,
+        password2: _password2.text,
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
       // Kembali ke halaman login dengan username terisi.
       Navigator.of(context).pop(_username.text.trim());
     } on ApiException catch (e) {
@@ -61,9 +62,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     // Pesan umum hanya tampil bila tidak ada error per field.
     final generalError =
-        _error != null && _error!.fieldErrors.keys.every((k) => k == 'non_field_errors')
-            ? _error!.message
-            : null;
+        _error != null &&
+            _error!.fieldErrors.keys.every((k) => k == 'non_field_errors')
+        ? _error!.message
+        : null;
     return Scaffold(
       appBar: AppBar(title: const Text('Daftar Akun')),
       body: SafeArea(
@@ -77,8 +79,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Buat akun FoodWastey',
-                        style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      'Buat akun FoodWastey',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
                     const SizedBox(height: 4),
                     const Text('Setelah mendaftar, kamu bisa langsung masuk.'),
                     const SizedBox(height: 24),
@@ -89,7 +93,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       decoration: InputDecoration(
                         labelText: 'Username',
                         hintText: 'Pilih username kamu',
-                        helperText: 'Huruf, angka, atau @ . + - _ (maks. 150 karakter)',
+                        helperText:
+                            'Huruf, angka, atau @ . + - _ (maks. 150 karakter)',
                         prefixIcon: const Icon(Icons.person_outline),
                         errorText: _error?.field('username'),
                       ),
@@ -130,13 +135,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         errorText: _error?.field('password1'),
                         errorMaxLines: 4,
                         suffixIcon: IconButton(
-                          tooltip: _obscure ? 'Tampilkan password' : 'Sembunyikan password',
-                          icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                          tooltip: _obscure
+                              ? 'Tampilkan password'
+                              : 'Sembunyikan password',
+                          icon: Icon(
+                            _obscure ? Icons.visibility : Icons.visibility_off,
+                          ),
                           onPressed: () => setState(() => _obscure = !_obscure),
                         ),
                       ),
-                      validator: (v) =>
-                          (v ?? '').length < 8 ? 'Password minimal 8 karakter.' : null,
+                      validator: (v) => (v ?? '').length < 8
+                          ? 'Password minimal 8 karakter.'
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -157,11 +167,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onPressed: _loading ? null : _submit,
                       child: _loading
                           ? const SizedBox.square(
-                              dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Daftar'),
                     ),
                     TextButton(
-                      onPressed: _loading ? null : () => Navigator.of(context).pop(),
+                      onPressed: _loading
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       child: const Text('Sudah punya akun? Masuk'),
                     ),
                   ],

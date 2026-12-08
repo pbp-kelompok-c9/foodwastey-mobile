@@ -12,11 +12,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _session = {
   'token': 'abc123',
   'message': 'Selamat datang, peserta!',
-  'user': {'id': 1, 'username': 'peserta', 'email': 'p@example.com', 'is_admin': false, 'is_eo': true},
+  'user': {
+    'id': 1,
+    'username': 'peserta',
+    'email': 'p@example.com',
+    'is_admin': false,
+    'is_eo': true,
+  },
 };
 
-http.Response _json(Object body, [int status = 200]) =>
-    http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
+http.Response _json(Object body, [int status = 200]) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json'},
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -27,18 +36,27 @@ void main() {
       baseUrl: 'http://test',
       client: MockClient((request) async {
         captured = request;
-        return _json({'password2': ['Password tidak sama.']}, 400);
+        return _json({
+          'password2': ['Password tidak sama.'],
+        }, 400);
       }),
     )..token = 'abc';
     await expectLater(
       api.post('/api/auth/register/', {}),
-      throwsA(isA<ApiException>()
-          .having((e) => e.field('password2'), 'password2', 'Password tidak sama.')),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.field('password2'),
+          'password2',
+          'Password tidak sama.',
+        ),
+      ),
     );
     expect(captured.headers['Authorization'], 'Token abc');
   });
 
-  testWidgets('login from drawer updates the app and stores token', (tester) async {
+  testWidgets('login from drawer updates the app and stores token', (
+    tester,
+  ) async {
     final api = ApiClient(
       baseUrl: 'http://test',
       client: MockClient((request) async {
@@ -46,7 +64,9 @@ void main() {
           final body = jsonDecode(request.body) as Map;
           return body['password'] == 'benar'
               ? _json(_session)
-              : _json({'non_field_errors': ['Username atau password salah.']}, 400);
+              : _json({
+                  'non_field_errors': ['Username atau password salah.'],
+                }, 400);
         }
         return _json({}, 404);
       }),
@@ -60,13 +80,22 @@ void main() {
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Username'), 'peserta');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'salah');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Username'),
+      'peserta',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'salah',
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
     expect(find.text('Username atau password salah.'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'benar');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'benar',
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
 
@@ -76,7 +105,9 @@ void main() {
     expect(prefs.getString('auth_token'), 'abc123');
   });
 
-  testWidgets('register form validates locally before calling API', (tester) async {
+  testWidgets('register form validates locally before calling API', (
+    tester,
+  ) async {
     var calls = 0;
     final api = ApiClient(
       baseUrl: 'http://test',
@@ -90,13 +121,25 @@ void main() {
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     // Drawer berada di atas bottom navbar sehingga item paling bawah perlu digulir.
-    await tester.scrollUntilVisible(find.text('Daftar'), 100,
-        scrollable: find.descendant(of: find.byType(Drawer), matching: find.byType(Scrollable)));
+    await tester.scrollUntilVisible(
+      find.text('Daftar'),
+      100,
+      scrollable: find.descendant(
+        of: find.byType(Drawer),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Username'), 'nama spasi');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'bukan-email');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Username'),
+      'nama spasi',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'bukan-email',
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Daftar'));
     await tester.pumpAndSettle();
 

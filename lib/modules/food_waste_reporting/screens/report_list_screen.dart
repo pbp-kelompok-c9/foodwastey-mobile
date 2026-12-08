@@ -157,14 +157,18 @@ class _ReportListScreenState extends State<ReportListScreen> {
                         SliverPadding(
                           padding: const EdgeInsets.all(16),
                           sliver: SliverGrid(
-                            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 300, 
-                              mainAxisExtent: 275, 
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                            ),
+                            gridDelegate:
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                                  maxCrossAxisExtent: 300,
+                                  mainAxisExtent: 275,
+                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: 12,
+                                ),
                             delegate: SliverChildBuilderDelegate(
-                              (context, index) => _ReportCard(report: reports[index], onChanged: _reload,),
+                              (context, index) => _ReportCard(
+                                report: reports[index],
+                                onChanged: _reload,
+                              ),
                               childCount: reports.length,
                             ),
                           ),
@@ -203,10 +207,7 @@ class _ReportCard extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.accentDark,
-                    width: 2,
-                  ),
+                  border: Border.all(color: AppColors.accentDark, width: 2),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: ReportImage(
@@ -229,7 +230,10 @@ class _ReportCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(Icons.food_bank, size: 16),
-                  Text(" ${report.foodPortion} porsi ", overflow: TextOverflow.ellipsis),
+                  Text(
+                    " ${report.foodPortion} porsi ",
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   const Icon(Icons.warning, size: 16),
                   Text(
                     " ${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",

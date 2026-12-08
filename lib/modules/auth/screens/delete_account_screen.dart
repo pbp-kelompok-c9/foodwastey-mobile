@@ -34,7 +34,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      final message = await context.read<AuthService>().deleteAccount(_confirm.text.trim());
+      final message = await context.read<AuthService>().deleteAccount(
+        _confirm.text.trim(),
+      );
       messenger.showSnackBar(SnackBar(content: Text(message)));
       navigator.popUntil((route) => route.isFirst);
     } on ApiException catch (e) {
@@ -58,7 +60,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(Icons.warning_amber_rounded, size: 56, color: scheme.error),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 56,
+                  color: scheme.error,
+                ),
                 const SizedBox(height: 12),
                 const Text(
                   'Akun, profil, dan laporan milikmu akan dihapus permanen dan tidak bisa '
@@ -67,9 +73,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                ErrorBanner(_error?.fieldErrors.containsKey('confirm_username') == true
-                    ? null
-                    : _error?.message),
+                ErrorBanner(
+                  _error?.fieldErrors.containsKey('confirm_username') == true
+                      ? null
+                      : _error?.message,
+                ),
                 TextFormField(
                   controller: _confirm,
                   autocorrect: false,
@@ -79,8 +87,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     prefixIcon: const Icon(Icons.person_outline),
                     errorText: _error?.field('confirm_username'),
                   ),
-                  validator: (v) =>
-                      (v ?? '').trim() != username ? 'Username tidak cocok.' : null,
+                  validator: (v) => (v ?? '').trim() != username
+                      ? 'Username tidak cocok.'
+                      : null,
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
@@ -91,11 +100,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   onPressed: _loading ? null : () => _submit(username),
                   child: _loading
                       ? const SizedBox.square(
-                          dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Hapus akun permanen'),
                 ),
                 TextButton(
-                  onPressed: _loading ? null : () => Navigator.of(context).pop(),
+                  onPressed: _loading
+                      ? null
+                      : () => Navigator.of(context).pop(),
                   child: const Text('Batal'),
                 ),
               ],

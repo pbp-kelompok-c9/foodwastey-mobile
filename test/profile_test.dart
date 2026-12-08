@@ -9,31 +9,48 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _user = {'id': 1, 'username': 'peserta', 'email': 'p@example.com', 'is_admin': false, 'is_eo': false};
+const _user = {
+  'id': 1,
+  'username': 'peserta',
+  'email': 'p@example.com',
+  'is_admin': false,
+  'is_eo': false,
+};
 
-Map<String, dynamic> _profile(String username, {bool contact = true, String city = 'Depok'}) => {
-      'username': username,
-      'display_name': '',
-      'name': username,
-      'city': city,
-      'bio': '',
-      'joined': '2026-11-01',
-      if (contact) ...{'phone': '081234567890', 'line_id': '${username}_line'},
-    };
+Map<String, dynamic> _profile(
+  String username, {
+  bool contact = true,
+  String city = 'Depok',
+}) => {
+  'username': username,
+  'display_name': '',
+  'name': username,
+  'city': city,
+  'bio': '',
+  'joined': '2026-11-01',
+  if (contact) ...{'phone': '081234567890', 'line_id': '${username}_line'},
+};
 
-http.Response _json(Object body, [int status = 200]) =>
-    http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
+http.Response _json(Object body, [int status = 200]) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json'},
+);
 
 /// Server palsu: [routes] memetakan "METHOD /path" ke handler.
-ApiClient _api(Map<String, http.Response Function(http.Request)> routes, [List<http.Request>? log]) =>
-    ApiClient(
-      baseUrl: 'http://test',
-      client: MockClient((request) async {
-        log?.add(request);
-        final handler = routes['${request.method} ${request.url.path}'];
-        return handler == null ? _json({'detail': 'Not found.'}, 404) : handler(request);
-      }),
-    );
+ApiClient _api(
+  Map<String, http.Response Function(http.Request)> routes, [
+  List<http.Request>? log,
+]) => ApiClient(
+  baseUrl: 'http://test',
+  client: MockClient((request) async {
+    log?.add(request);
+    final handler = routes['${request.method} ${request.url.path}'];
+    return handler == null
+        ? _json({'detail': 'Not found.'}, 404)
+        : handler(request);
+  }),
+);
 
 Future<void> _openDrawerItem(WidgetTester tester, String label) async {
   await tester.tap(find.byTooltip('Open navigation menu'));
@@ -43,7 +60,9 @@ Future<void> _openDrawerItem(WidgetTester tester, String label) async {
 }
 
 void main() {
-  testWidgets('restore keeps token on network error and can retry', (tester) async {
+  testWidgets('restore keeps token on network error and can retry', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'auth_token': 'abc'});
     var online = false;
     final api = ApiClient(
@@ -56,7 +75,10 @@ void main() {
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();
     expect(find.text('Sesi belum bisa dipulihkan'), findsOneWidget);
-    expect((await SharedPreferences.getInstance()).getString('auth_token'), 'abc');
+    expect(
+      (await SharedPreferences.getInstance()).getString('auth_token'),
+      'abc',
+    );
 
     online = true;
     await tester.tap(find.text('Coba lagi'));
@@ -67,19 +89,29 @@ void main() {
 
   test('401 from any module ends the session', () async {
     SharedPreferences.setMockInitialValues({'auth_token': 'abc'});
-    final auth = AuthService(api: _api({
-      'GET /api/auth/me/': (_) => _json({'user': _user}),
-      'GET /api/reports/': (_) => _json({'detail': 'Invalid token.'}, 401),
-    }));
+    final auth = AuthService(
+      api: _api({
+        'GET /api/auth/me/': (_) => _json({'user': _user}),
+        'GET /api/reports/': (_) => _json({'detail': 'Invalid token.'}, 401),
+      }),
+    );
     await auth.restore();
     expect(auth.isLoggedIn, isTrue);
-    await expectLater(auth.api.get('/api/reports/'), throwsA(isA<ApiException>()));
+    await expectLater(
+      auth.api.get('/api/reports/'),
+      throwsA(isA<ApiException>()),
+    );
     expect(auth.isLoggedIn, isFalse);
     expect(auth.api.token, isNull);
-    expect((await SharedPreferences.getInstance()).getString('auth_token'), isNull);
+    expect(
+      (await SharedPreferences.getInstance()).getString('auth_token'),
+      isNull,
+    );
   });
 
-  testWidgets('profile screen shows data and saves edits with PATCH', (tester) async {
+  testWidgets('profile screen shows data and saves edits with PATCH', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'auth_token': 'abc'});
     final log = <http.Request>[];
     final api = _api({
@@ -88,11 +120,17 @@ void main() {
       'PATCH /api/auth/profile/': (request) {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         if (body['phone'] == '0812') {
-          return _json({'phone': ['Gunakan 8-15 digit angka, boleh diawali tanda +.']}, 400);
+          return _json({
+            'phone': ['Gunakan 8-15 digit angka, boleh diawali tanda +.'],
+          }, 400);
         }
         return _json({
           'message': 'Profil berhasil diperbarui.',
-          'profile': {..._profile('peserta'), 'city': body['city'], 'name': 'peserta'},
+          'profile': {
+            ..._profile('peserta'),
+            'city': body['city'],
+            'name': 'peserta',
+          },
         });
       },
     }, log);
@@ -130,10 +168,16 @@ void main() {
     await tester.scrollUntilVisible(find.text('Ubah profil'), 200);
     await tester.tap(find.text('Ubah profil'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Nomor HP'), 'abc');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nomor HP'),
+      'abc',
+    );
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
-    expect(find.text('Gunakan 8-15 digit angka, boleh diawali tanda +.'), findsOneWidget);
+    expect(
+      find.text('Gunakan 8-15 digit angka, boleh diawali tanda +.'),
+      findsOneWidget,
+    );
     expect(log.where((r) => r.method == 'PATCH'), isEmpty);
   });
 
@@ -143,7 +187,8 @@ void main() {
     final api = _api({
       'GET /api/auth/me/': (_) => _json({'user': _user}),
       'GET /api/auth/profile/': (_) => _json({'profile': _profile('peserta')}),
-      'POST /api/auth/delete-account/': (_) => _json({'message': 'Akun berhasil dihapus.'}),
+      'POST /api/auth/delete-account/': (_) =>
+          _json({'message': 'Akun berhasil dihapus.'}),
     }, log);
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();
@@ -156,18 +201,28 @@ void main() {
     await tester.tap(find.text('Hapus akun permanen'));
     await tester.pumpAndSettle();
     expect(find.text('Username tidak cocok.'), findsOneWidget);
-    expect(log.where((r) => r.url.path == '/api/auth/delete-account/'), isEmpty);
+    expect(
+      log.where((r) => r.url.path == '/api/auth/delete-account/'),
+      isEmpty,
+    );
 
     await tester.enterText(find.byType(TextFormField), 'peserta');
     await tester.tap(find.text('Hapus akun permanen'));
     await tester.pumpAndSettle();
-    final request = log.lastWhere((r) => r.url.path == '/api/auth/delete-account/');
+    final request = log.lastWhere(
+      (r) => r.url.path == '/api/auth/delete-account/',
+    );
     expect((jsonDecode(request.body) as Map)['confirm_username'], 'peserta');
     expect(find.text('Selamat datang di FoodWastey'), findsOneWidget);
-    expect((await SharedPreferences.getInstance()).getString('auth_token'), isNull);
+    expect(
+      (await SharedPreferences.getInstance()).getString('auth_token'),
+      isNull,
+    );
   });
 
-  testWidgets('directory searches, loads more, and hides contact for guests', (tester) async {
+  testWidgets('directory searches, loads more, and hides contact for guests', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final log = <http.Request>[];
     final api = _api({
@@ -175,15 +230,24 @@ void main() {
         final page = int.parse(request.url.queryParameters['page'] ?? '1');
         final q = request.url.queryParameters['q'] ?? '';
         if (q == 'andi') {
-          return _json({'results': [_profile('andi', contact: false)], 'page': 1,
-              'num_pages': 1, 'count': 1, 'cities': ['Depok']});
+          return _json({
+            'results': [_profile('andi', contact: false)],
+            'page': 1,
+            'num_pages': 1,
+            'count': 1,
+            'cities': ['Depok'],
+          });
         }
         return _json({
           'results': [_profile('user$page', contact: false)],
-          'page': page, 'num_pages': 2, 'count': 2, 'cities': ['Depok'],
+          'page': page,
+          'num_pages': 2,
+          'count': 2,
+          'cities': ['Depok'],
         });
       },
-      'GET /api/auth/users/andi/': (_) => _json({'profile': _profile('andi', contact: false)}),
+      'GET /api/auth/users/andi/': (_) =>
+          _json({'profile': _profile('andi', contact: false)}),
     }, log);
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();

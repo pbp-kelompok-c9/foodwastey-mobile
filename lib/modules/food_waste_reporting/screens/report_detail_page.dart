@@ -15,7 +15,10 @@ class ReportDetailPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Laporan?', style: TextStyle(fontWeight: FontWeight(900))),
+        title: const Text(
+          'Hapus Laporan?',
+          style: TextStyle(fontWeight: FontWeight(900)),
+        ),
         content: Text('"${report.foodName}" akan dihapus permanen.'),
         actions: [
           TextButton(
@@ -24,7 +27,10 @@ class ReportDetailPage extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus', style: TextStyle(color: AppColors.semanticRed)),
+            child: const Text(
+              'Hapus',
+              style: TextStyle(color: AppColors.semanticRed),
+            ),
           ),
         ],
       ),
@@ -82,7 +88,9 @@ class ReportDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     InputDecorator(
-                      decoration: const InputDecoration(labelText: "Jenis Makanan"),
+                      decoration: const InputDecoration(
+                        labelText: "Jenis Makanan",
+                      ),
                       child: Text(report.foodName),
                     ),
                     const SizedBox(height: 16),
@@ -92,8 +100,12 @@ class ReportDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     InputDecorator(
-                      decoration: const InputDecoration(labelText: "Waktu Kedaluwarsa"),
-                      child: Text("${report.bestBefore.hour}:${report.bestBefore.minute}, ${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}"),
+                      decoration: const InputDecoration(
+                        labelText: "Waktu Kedaluwarsa",
+                      ),
+                      child: Text(
+                        "${report.bestBefore.hour}:${report.bestBefore.minute}, ${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",
+                      ),
                     ),
                     const SizedBox(height: 16),
                     InputDecorator(
@@ -102,9 +114,7 @@ class ReportDetailPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: "Event",
-                      ),
+                      decoration: const InputDecoration(labelText: "Event"),
                       child: Text(report.eventLabel),
                     ),
                     const SizedBox(height: 16),
@@ -141,7 +151,11 @@ class ReportDetailPage extends StatelessWidget {
                         onPressed: () => _delete(context),
                         icon: const Icon(Icons.delete),
                         label: const Text('Hapus'),
-                        style: ButtonStyle(backgroundColor: const WidgetStatePropertyAll(AppColors.semanticRed)),
+                        style: ButtonStyle(
+                          backgroundColor: const WidgetStatePropertyAll(
+                            AppColors.semanticRed,
+                          ),
+                        ),
                       ),
                     ),
                   ],

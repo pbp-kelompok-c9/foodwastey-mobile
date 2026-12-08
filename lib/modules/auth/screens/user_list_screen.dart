@@ -67,7 +67,8 @@ class _UserListScreenState extends State<UserListScreen> {
         _cities = result.cities;
       });
     } on ApiException catch (e) {
-      if (mounted && requestId == _requestId) setState(() => _error = e.message);
+      if (mounted && requestId == _requestId)
+        setState(() => _error = e.message);
     } finally {
       if (mounted && requestId == _requestId) setState(() => _loading = false);
     }
@@ -78,51 +79,63 @@ class _UserListScreenState extends State<UserListScreen> {
     final isLoggedIn = context.watch<AuthService>().isLoggedIn;
     return Scaffold(
       appBar: AppBar(title: const Text('Direktori pengguna')),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(children: [
-            TextField(
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _reload(),
-              decoration: InputDecoration(
-                labelText: 'Cari nama atau username',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  tooltip: 'Cari',
-                  icon: const Icon(Icons.arrow_forward),
-                  onPressed: _reload,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _search,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _reload(),
+                  decoration: InputDecoration(
+                    labelText: 'Cari nama atau username',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: IconButton(
+                      tooltip: 'Cari',
+                      icon: const Icon(Icons.arrow_forward),
+                      onPressed: _reload,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _city,
-              decoration: const InputDecoration(
-                labelText: 'Kota',
-                prefixIcon: Icon(Icons.location_city_outlined),
-              ),
-              items: [
-                const DropdownMenuItem(value: '', child: Text('Semua kota')),
-                for (final city in {..._cities, if (_city.isNotEmpty) _city})
-                  DropdownMenuItem(value: city, child: Text(city)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: _city,
+                  decoration: const InputDecoration(
+                    labelText: 'Kota',
+                    prefixIcon: Icon(Icons.location_city_outlined),
+                  ),
+                  items: [
+                    const DropdownMenuItem(
+                      value: '',
+                      child: Text('Semua kota'),
+                    ),
+                    for (final city in {
+                      ..._cities,
+                      if (_city.isNotEmpty) _city,
+                    })
+                      DropdownMenuItem(value: city, child: Text(city)),
+                  ],
+                  onChanged: (value) {
+                    _city = value ?? '';
+                    _reload();
+                  },
+                ),
+                if (!isLoggedIn)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Masuk untuk melihat kontak pengguna.',
+                      style: TextStyle(fontStyle: FontStyle.italic),
+                    ),
+                  ),
               ],
-              onChanged: (value) {
-                _city = value ?? '';
-                _reload();
-              },
             ),
-            if (!isLoggedIn)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text('Masuk untuk melihat kontak pengguna.',
-                    style: TextStyle(fontStyle: FontStyle.italic)),
-              ),
-          ]),
-        ),
-        Expanded(child: _buildList()),
-      ]),
+          ),
+          Expanded(child: _buildList()),
+        ],
+      ),
     );
   }
 
@@ -150,11 +163,18 @@ class _UserListScreenState extends State<UserListScreen> {
             child: ListTile(
               leading: ProfileAvatar(user, radius: 20),
               title: Text(user.name),
-              subtitle: Text(['@${user.username}', if (user.city.isNotEmpty) user.city].join(' · ')),
+              subtitle: Text(
+                [
+                  '@${user.username}',
+                  if (user.city.isNotEmpty) user.city,
+                ].join(' · '),
+              ),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => UserDetailScreen(username: user.username),
-              )),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => UserDetailScreen(username: user.username),
+                ),
+              ),
             ),
           );
         },
@@ -173,6 +193,9 @@ class _UserListScreenState extends State<UserListScreen> {
       return TextButton(onPressed: _loadMore, child: Text('$_error Coba lagi'));
     }
     if (!_hasNext) return const SizedBox.shrink();
-    return OutlinedButton(onPressed: _loadMore, child: const Text('Muat lebih banyak'));
+    return OutlinedButton(
+      onPressed: _loadMore,
+      child: const Text('Muat lebih banyak'),
+    );
   }
 }

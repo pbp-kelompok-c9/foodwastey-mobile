@@ -15,8 +15,7 @@ class DiscoveryScreen extends StatefulWidget {
 }
 
 class _DiscoveryScreenState extends State<DiscoveryScreen> {
-  final TextEditingController searchController =
-      TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   late Future<List<DiscoveryReport>> discoveryFuture;
 
@@ -51,9 +50,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
 
     if (!auth.isLoggedIn || auth.api.token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Silakan login terlebih dahulu.'),
-        ),
+        const SnackBar(content: Text('Silakan login terlebih dahulu.')),
       );
       return;
     }
@@ -91,11 +88,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           ? e.field('error') ?? e.message
           : e.toString();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) {
         setState(() {
@@ -136,9 +130,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return Card(
       key: ValueKey(report.id),
       margin: const EdgeInsets.only(bottom: 12),
-      color: report.canClaim
-          ? null
-          : Colors.grey.withValues(alpha: 0.12),
+      color: report.canClaim ? null : Colors.grey.withValues(alpha: 0.12),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -182,9 +174,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
             const SizedBox(height: 6),
             Text('Acara: ${report.event}'),
             const SizedBox(height: 6),
-            Text(
-              'Baik sebelum: ${formatDate(report.bestBefore)}',
-            ),
+            Text('Baik sebelum: ${formatDate(report.bestBefore)}'),
             const SizedBox(height: 12),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
@@ -232,10 +222,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
             children: [
               const Text(
                 'Discovery',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               const Text('Temukan makanan yang tersedia'),
@@ -263,11 +250,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           child: FutureBuilder<List<DiscoveryReport>>(
             future: discoveryFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState ==
-                  ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
               }
 
               if (snapshot.hasError || !snapshot.hasData) {
@@ -298,9 +282,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 onRefresh: refreshDiscovery,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     if (reports.isEmpty)
                       const Padding(

@@ -45,21 +45,27 @@ class HomeScreen extends StatelessWidget {
                               ? 'Halo, ${auth.account!.username}!'
                               : 'Selamat datang di FoodWastey',
                           style: textTheme.headlineSmall?.copyWith(
-                              color: AppColors.accentLight, fontWeight: FontWeight.bold),
+                            color: AppColors.accentLight,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           auth.isLoggedIn
                               ? 'Kamu masuk sebagai ${auth.account!.roleLabel}.'
                               : 'Masuk untuk melaporkan makanan berlebih dan '
-                                  'mengajukan pengambilan makanan.',
-                          style: const TextStyle(color: AppColors.accentLightActive),
+                                    'mengajukan pengambilan makanan.',
+                          style: const TextStyle(
+                            color: AppColors.accentLightActive,
+                          ),
                         ),
                         if (!auth.isLoggedIn) ...[
                           const SizedBox(height: 16),
                           FilledButton.tonal(
                             onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const LoginScreen()),
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
+                              ),
                             ),
                             child: const Text('Masuk / Daftar'),
                           ),

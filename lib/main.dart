@@ -22,8 +22,13 @@ class FoodWasteyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         // provider untuk masing-masing modul
-        ChangeNotifierProvider(create: (_) => (authService ?? AuthService())..restore()),
-        ChangeNotifierProvider(create: (context) => ReportService(api: context.read<AuthService>().api)),
+        ChangeNotifierProvider(
+          create: (_) => (authService ?? AuthService())..restore(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) =>
+              ReportService(api: context.read<AuthService>().api),
+        ),
         Provider(
           create: (context) => EventService(context.read<AuthService>().api),
         ),

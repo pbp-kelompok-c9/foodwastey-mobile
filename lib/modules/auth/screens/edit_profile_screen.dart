@@ -19,7 +19,9 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _displayName = TextEditingController(text: widget.profile.displayName);
+  late final _displayName = TextEditingController(
+    text: widget.profile.displayName,
+  );
   late final _city = TextEditingController(text: widget.profile.city);
   late final _bio = TextEditingController(text: widget.profile.bio);
   late final _phone = TextEditingController(text: widget.profile.phone ?? '');
@@ -44,16 +46,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _error = null;
     });
     try {
-      final profile = await ProfileService(context.read<AuthService>().api).update({
-        'display_name': _displayName.text.trim(),
-        'city': _city.text.trim(),
-        'bio': _bio.text.trim(),
-        'phone': _phone.text.trim(),
-        'line_id': _lineId.text.trim(),
-      });
+      final profile = await ProfileService(context.read<AuthService>().api)
+          .update({
+            'display_name': _displayName.text.trim(),
+            'city': _city.text.trim(),
+            'bio': _bio.text.trim(),
+            'phone': _phone.text.trim(),
+            'line_id': _lineId.text.trim(),
+          });
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Profil berhasil diperbarui.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profil berhasil diperbarui.')),
+      );
       Navigator.of(context).pop(profile);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e);
@@ -68,9 +72,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final generalError =
-        _error != null && _error!.fieldErrors.keys.every((k) => k == 'non_field_errors')
-            ? _error!.message
-            : null;
+        _error != null &&
+            _error!.fieldErrors.keys.every((k) => k == 'non_field_errors')
+        ? _error!.message
+        : null;
     return Scaffold(
       appBar: AppBar(title: const Text('Ubah profil')),
       body: SafeArea(
@@ -125,7 +130,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   decoration: InputDecoration(
                     labelText: 'Nomor HP',
                     hintText: '081234567890',
-                    helperText: 'Hanya terlihat oleh pengguna yang sudah login.',
+                    helperText:
+                        'Hanya terlihat oleh pengguna yang sudah login.',
                     prefixIcon: const Icon(Icons.phone_outlined),
                     errorText: _error?.field('phone'),
                   ),
@@ -143,7 +149,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   decoration: InputDecoration(
                     labelText: 'ID LINE',
                     hintText: 'foodwastey',
-                    helperText: 'Hanya terlihat oleh pengguna yang sudah login.',
+                    helperText:
+                        'Hanya terlihat oleh pengguna yang sudah login.',
                     prefixIcon: const Icon(Icons.chat_bubble_outline),
                     errorText: _error?.field('line_id'),
                   ),
@@ -154,7 +161,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onPressed: _loading ? null : _submit,
                   child: _loading
                       ? const SizedBox.square(
-                          dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Simpan'),
                 ),
               ],

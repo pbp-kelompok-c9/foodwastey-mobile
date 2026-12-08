@@ -149,26 +149,30 @@ class _ReportFormPageState extends State<ReportFormPage> {
         _pickedImage,
       );
     } else {
-      final eventId = _relatedEventId == null ? null : int.tryParse(_relatedEventId!);
-      await context.read<ReportService>().createReport(
-        {
-          'food_name': _foodName.text.trim(),
-          'food_portion': int.parse(_portion.text.trim()),
-          'best_before': _bestBefore!.toUtc().toIso8601String(),
-          'location': _location.text.trim(),
-          'related_event': eventId,
-          'pickup_option': _pickupOption,
-          'details': _details.text.trim(),
-          if (eventId == null) 'event': _eventText.text.trim(),
-        },
-        _pickedImage,
-      );
+      final eventId = _relatedEventId == null
+          ? null
+          : int.tryParse(_relatedEventId!);
+      await context.read<ReportService>().createReport({
+        'food_name': _foodName.text.trim(),
+        'food_portion': int.parse(_portion.text.trim()),
+        'best_before': _bestBefore!.toUtc().toIso8601String(),
+        'location': _location.text.trim(),
+        'related_event': eventId,
+        'pickup_option': _pickupOption,
+        'details': _details.text.trim(),
+        if (eventId == null) 'event': _eventText.text.trim(),
+      }, _pickedImage);
     }
     if (mounted) {
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          content: Text(_isEdit ? 'Laporan berhasil diperbarui!' : 'Laporan berhasil ditambahkan!', style: TextStyle(fontWeight: FontWeight(900))),
+          content: Text(
+            _isEdit
+                ? 'Laporan berhasil diperbarui!'
+                : 'Laporan berhasil ditambahkan!',
+            style: TextStyle(fontWeight: FontWeight(900)),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -306,8 +310,9 @@ class _ReportFormPageState extends State<ReportFormPage> {
                     decoration: const InputDecoration(
                       labelText: 'Jenis Makanan',
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Jenis makanan wajib diisi maksimal 255 karakter.' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Jenis makanan wajib diisi maksimal 255 karakter.'
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -316,8 +321,12 @@ class _ReportFormPageState extends State<ReportFormPage> {
                     decoration: const InputDecoration(labelText: 'Porsi'),
                     validator: (v) {
                       final n = int.tryParse(v ?? '');
-                      if (n == null || n < 1) return 'Jumlah porsi makanan wajib diisi.';
-                      if (n > 1000) return 'Maksimal 1000. Silakan buat laporan terpisah.';
+                      if (n == null || n < 1) {
+                        return 'Jumlah porsi makanan wajib diisi.';
+                      }
+                      if (n > 1000) {
+                        return 'Maksimal 1000. Silakan buat laporan terpisah.';
+                      }
                       return null;
                     },
                   ),
@@ -339,8 +348,9 @@ class _ReportFormPageState extends State<ReportFormPage> {
                   TextFormField(
                     controller: _location,
                     decoration: const InputDecoration(labelText: 'Lokasi'),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Lokasi spesifik makanan wajib diisi maksimal 255 karakter.' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Lokasi spesifik makanan wajib diisi maksimal 255 karakter.'
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   FutureBuilder<List<Event>>(
@@ -400,8 +410,9 @@ class _ReportFormPageState extends State<ReportFormPage> {
                     decoration: const InputDecoration(
                       labelText: 'Deskripsi Tambahan',
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Deskripsi tambahan wajib diisi.' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Deskripsi tambahan wajib diisi.'
+                        : null,
                   ),
                   const SizedBox(height: 20),
                   FilledButton(

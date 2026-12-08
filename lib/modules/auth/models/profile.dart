@@ -28,15 +28,15 @@ class Profile {
   String get initial => name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
-        username: json['username'] as String,
-        displayName: (json['display_name'] as String?) ?? '',
-        name: (json['name'] as String?) ?? json['username'] as String,
-        city: (json['city'] as String?) ?? '',
-        bio: (json['bio'] as String?) ?? '',
-        joined: DateTime.tryParse((json['joined'] as String?) ?? ''),
-        phone: json['phone'] as String?,
-        lineId: json['line_id'] as String?,
-      );
+    username: json['username'] as String,
+    displayName: (json['display_name'] as String?) ?? '',
+    name: (json['name'] as String?) ?? json['username'] as String,
+    city: (json['city'] as String?) ?? '',
+    bio: (json['bio'] as String?) ?? '',
+    joined: DateTime.tryParse((json['joined'] as String?) ?? ''),
+    phone: json['phone'] as String?,
+    lineId: json['line_id'] as String?,
+  );
 }
 
 /// Satu halaman hasil direktori pengguna.
@@ -58,12 +58,15 @@ class UserPage {
   bool get hasNext => page < numPages;
 
   factory UserPage.fromJson(Map<String, dynamic> json) => UserPage(
-        results: [
-          for (final item in json['results'] as List) Profile.fromJson(item as Map<String, dynamic>),
-        ],
-        page: json['page'] as int,
-        numPages: json['num_pages'] as int,
-        count: json['count'] as int,
-        cities: [for (final c in (json['cities'] as List? ?? const [])) c as String],
-      );
+    results: [
+      for (final item in json['results'] as List)
+        Profile.fromJson(item as Map<String, dynamic>),
+    ],
+    page: json['page'] as int,
+    numPages: json['num_pages'] as int,
+    count: json['count'] as int,
+    cities: [
+      for (final c in (json['cities'] as List? ?? const [])) c as String,
+    ],
+  );
 }

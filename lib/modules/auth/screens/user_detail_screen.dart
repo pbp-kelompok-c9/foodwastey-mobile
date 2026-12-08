@@ -31,8 +31,8 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final profile =
-          await ProfileService(context.read<AuthService>().api).fetchUser(widget.username);
+      final profile = await ProfileService(context.read<AuthService>().api)
+          .fetchUser(widget.username);
       if (mounted) setState(() => _profile = profile);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -40,9 +40,8 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
   }
 
   Future<void> _login() async {
-    final ok = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
+    final ok = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const LoginScreen()));
     if (ok == true && mounted) _load();
   }
 
@@ -54,16 +53,22 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
       appBar: AppBar(title: Text('@${widget.username}')),
       body: _profile == null
           ? (_error != null
-              ? LoadError(_error!, onRetry: _load)
-              : const Center(child: CircularProgressIndicator()))
+                ? LoadError(_error!, onRetry: _load)
+                : const Center(child: CircularProgressIndicator()))
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  ProfileHeaderCard(_profile!, subtitle: isOwner ? 'Kamu' : null),
+                  ProfileHeaderCard(
+                    _profile!,
+                    subtitle: isOwner ? 'Kamu' : null,
+                  ),
                   const SizedBox(height: 8),
-                  ContactCard(_profile!, onLogin: auth.isLoggedIn ? null : _login),
+                  ContactCard(
+                    _profile!,
+                    onLogin: auth.isLoggedIn ? null : _login,
+                  ),
                 ],
               ),
             ),

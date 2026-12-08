@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:http/http.dart' as http;
 
 import '../../../core/api_client.dart';
@@ -11,9 +12,9 @@ class DiscoveryDashboardService {
   static const String baseUrl = apiBaseUrl;
 
   static Future<DashboardData> fetchDashboard() async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/api/dashboard/'),
-    ).timeout(const Duration(seconds: 15));
+    final response = await http
+        .get(Uri.parse('$baseUrl/api/dashboard/'))
+        .timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(utf8.decode(response.bodyBytes));
@@ -21,9 +22,7 @@ class DiscoveryDashboardService {
       return DashboardData.fromJson(data);
     }
 
-    throw Exception(
-      'Gagal mengambil data Dashboard (${response.statusCode})',
-    );
+    throw Exception('Gagal mengambil data Dashboard (${response.statusCode})');
   }
 
   static Future<List<DiscoveryReport>> fetchDiscovery({
@@ -32,39 +31,27 @@ class DiscoveryDashboardService {
     String acara = '',
   }) async {
     final uri = Uri.parse('$baseUrl/api/discovery/').replace(
-      queryParameters: {
-        'keyword': keyword,
-        'lokasi': lokasi,
-        'acara': acara,
-      },
+      queryParameters: {'keyword': keyword, 'lokasi': lokasi, 'acara': acara},
     );
 
-    final response = await http.get(uri).timeout(
-      const Duration(seconds: 15),
-    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(utf8.decode(response.bodyBytes));
 
       final List<dynamic> results = data['results'];
 
-      return results
-          .map((item) => DiscoveryReport.fromJson(item))
-          .toList();
+      return results.map((item) => DiscoveryReport.fromJson(item)).toList();
     }
 
-    throw Exception(
-      'Gagal mengambil data Discovery (${response.statusCode})',
-    );
+    throw Exception('Gagal mengambil data Discovery (${response.statusCode})');
   }
 
   static Future<Map<String, dynamic>> startPickup(
     ApiClient api,
     String reportId,
   ) async {
-    final data = await api.post(
-      '/api/discovery/pickup/$reportId/start/',
-    );
+    final data = await api.post('/api/discovery/pickup/$reportId/start/');
 
     return Map<String, dynamic>.from(data);
   }
@@ -97,29 +84,22 @@ class DiscoveryDashboardService {
     request.headers['Accept'] = 'application/json';
 
     request.files.add(
-      http.MultipartFile.fromBytes(
-        'proof_photo',
-        bytes,
-        filename: fileName,
-      ),
+      http.MultipartFile.fromBytes('proof_photo', bytes, filename: fileName),
     );
 
     final streamedResponse = await request.send().timeout(
       const Duration(seconds: 30),
     );
 
-    final response = await http.Response.fromStream(
-      streamedResponse,
-    ).timeout(const Duration(seconds: 30));
+    final response = await http.Response.fromStream(streamedResponse)
+        .timeout(const Duration(seconds: 30));
 
     dynamic data;
 
     try {
       data = jsonDecode(utf8.decode(response.bodyBytes));
     } on FormatException {
-      throw Exception(
-        'Respons server tidak valid (${response.statusCode}).',
-      );
+      throw Exception('Respons server tidak valid (${response.statusCode}).');
     }
 
     if (response.statusCode >= 200 &&
@@ -131,9 +111,7 @@ class DiscoveryDashboardService {
 
     throw Exception(
       data is Map
-          ? data['error'] ??
-              data['detail'] ??
-              'Gagal mengunggah foto.'
+          ? data['error'] ?? data['detail'] ?? 'Gagal mengunggah foto.'
           : 'Gagal mengunggah foto.',
     );
   }
