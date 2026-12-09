@@ -145,8 +145,16 @@ class _ReportListScreenState extends State<ReportListScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("Laporan yang anda buat", style: TextStyle(fontSize: 26, fontWeight: FontWeight(900))),
-                                Text("Laporkan sisa makanan yang Anda sendiri temukan pada acara."),
+                                Text(
+                                  "Laporan yang anda buat",
+                                  style: TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight(900),
+                                  ),
+                                ),
+                                Text(
+                                  "Laporkan sisa makanan yang Anda sendiri temukan pada acara.",
+                                ),
                               ],
                             ),
                           ),
@@ -175,7 +183,7 @@ class _ReportListScreenState extends State<ReportListScreen> {
                             gridDelegate:
                                 const SliverGridDelegateWithMaxCrossAxisExtent(
                                   maxCrossAxisExtent: 300,
-                                  mainAxisExtent: 275,
+                                  mainAxisExtent: 300,
                                   crossAxisSpacing: 12,
                                   mainAxisSpacing: 12,
                                 ),
@@ -232,27 +240,32 @@ class _ReportCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Expanded(
-                child: Text(
-                  report.foodName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight(900), fontSize: 16),
-                ),
+              Text(
+                report.foodName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight(900), fontSize: 16),
               ),
+              const SizedBox(height: 2),
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(Icons.food_bank, size: 16),
-                  Text(
-                    " ${report.foodPortion} porsi ",
-                    overflow: TextOverflow.ellipsis,
+                  Flexible(
+                    child: Text(
+                      " ${report.foodPortion} porsi ",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   const Icon(Icons.warning, size: 16),
-                  Text(
-                    " ${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",
-                    overflow: TextOverflow.ellipsis,
+                  Flexible(
+                    child: Text(
+                      " ${report.bestBefore.day}/${report.bestBefore.month}/${report.bestBefore.year}",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -284,6 +297,7 @@ class _ReportCard extends StatelessWidget {
                   ),
                 ],
               ),
+              const Spacer(),
             ],
           ),
         ),

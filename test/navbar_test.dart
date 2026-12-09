@@ -58,7 +58,10 @@ void main() {
 
     await tester.tap(_tab('Laporan'));
     await tester.pumpAndSettle();
-    expect(find.text('Masuk untuk membuat dan melihat laporan.'), findsOneWidget);
+    expect(
+      find.text('Masuk untuk membuat dan melihat laporan.'),
+      findsOneWidget,
+    );
 
     await tester.tap(_tab('Acara'));
     await tester.pumpAndSettle();
