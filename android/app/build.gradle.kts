@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val signingProperties = Properties()
+val signingFile = rootProject.file("key.properties")
+if (signingFile.isFile) {
+    signingFile.inputStream().use { signingProperties.load(it) }
+}
+
+fun signingValue(env: String, property: String): String? =
+    System.getenv(env) ?: signingProperties.getProperty(property)
 
 android {
     namespace = "com.example.foodwastey_mobile"
@@ -29,11 +40,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = signingValue("RELEASE_STORE_FILE", "storeFile")?.let { file(it) }
+            storePassword = signingValue("STORE_PASSWORD", "storePassword")
+            keyAlias = signingValue("KEY_ALIAS", "keyAlias")
+            keyPassword = signingValue("KEY_PASSWORD", "keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

@@ -2,6 +2,12 @@
 
 Proyek Akhir Semester PBP C — Kelompok C9.
 
+## Rilis Android
+
+Setiap push ke `main` yang lolos analisis, tes, dan build menerbitkan APK di [GitHub Releases](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/latest). Unduh `app-release.apk` di bagian **Assets**.
+
+Sebelum rilis pertama, pengelola repo perlu mengisi lima Actions secrets: `KEYSTORE_BASE64` (isi keystore tim dalam Base64), `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`, dan `API_URL` (alamat HTTPS Django produksi). Build Android di Bitrise memakai nama secrets yang sama. Simpan keystore asli dan gunakan kembali untuk setiap pembaruan aplikasi.
+
 ## ℹ️ Deskripsi Aplikasi
 
 FoodWastey Mobile adalah aplikasi versi mobile dari web [FoodWastey](https://github.com/pbp-kelompok-c9/foodwaste) yang dirancang untuk membantu mengurangi makanan terbuang pada acara melalui kerja sama dengan Event Organizer (EO). Aplikasi ini ditujukan untuk konser, acara keagamaan, kegiatan kampus, maupun acara berskala kecil. Makanan yang tidak termakan atau berlebih dapat dilaporkan oleh peserta agar penanganannya lebih teratur dan tidak langsung berakhir sebagai sampah.
