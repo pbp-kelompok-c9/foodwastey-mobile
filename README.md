@@ -113,6 +113,24 @@ Halaman Flutter modul ini: Masuk, Daftar, Profil saya, Ubah profil, Hapus akun, 
 
 Halaman Flutter modul ini: Report List Screen (Laporan Anda), Report Detail Page (Detail Laporan), Report Form (Buat Laporan/Edit Laporan). Semua halaman pada fitur ini hanya bisa diakses apabila pengguna sudah login. Jika belum, pengguna akan diarahkan untuk masuk terlebih dahulu.
 
+**Food Waste Management** (`food_waste_management/api_views.py`)
+| Method | Endpoint | Akses | Fungsi |
+| --- | --- | --- | --- |
+
+Halaman Flutter modul ini:
+
+**Event Management** (`event_management/api_views.py`)
+| Method | Endpoint | Akses | Fungsi |
+| --- | --- | --- | --- |
+
+Halaman Flutter modul ini:
+
+**Discovery & Dashboard** (`discovery_dashboard/api_views.py`)
+| Method | Endpoint | Akses | Fungsi |
+| --- | --- | --- | --- |
+
+Halaman Flutter modul ini:
+
 ### Branch
 
 Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, mengikuti repositori web.
@@ -121,6 +139,10 @@ Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, men
 | --- | --- |
 | User & Authentication | `feature/authentication` |
 | Food Waste Reporting | `feature/food-waste-reporting` |
+| Food Waste Management | `feature/food-waste-management` |
+| Event Management | `feature/event-management-mobile` |
+| Discovery & Dashboard | `discovery-dashboard` |
+| Bottom Navbar | `feature/bottom-navbar` |
 
 ## 🎨 Desain Figma
 
@@ -142,3 +164,9 @@ Modul Acara menyediakan daftar dan pencarian, detail, tambah/edit, serta hapus a
 Setiap User yang sudah terautentikasi dapat melakukan operasi CRUD untuk laporan. User terautentikasi dapat membuat laporan dari halaman utama Laporan dengan mengklik tombol "+ Buat Laporan" dengan melakukan input foto, Nama Makanan, Porsi (maksimal 1000, jika lebih banyak disarankan membuat laporan terpisah), Waktu Kedaluwarsa, Lokasi spesifik letak sisa makanan yang dilaporkan, Event (terintegrasi dengan modul Event, sehingga EO harus membuat Event sebelum pelapor dapat melaporkan), Opsi Penjemputan (diantar/ambil sendiri), serta Deskripsi Tambahan. Setelah ditambahkan, User dapat melihat feedback bahwa Laporan sudah ditambahkan dan laporan akan muncul sebagai kartu pada halaman utama Laporan. Laporan yang ditampilkan pada halaman utama Laporan hanya laporan yang dilaporkan oleh User yang sedang terautentikasi tersebut.
 
 **AI Disclosure:** Modul ini dibantu pengembangannya dengan Claude AI. Claude membantu dalam hal Backend DRF, UI Flutter (membuatkan _broilerplate code_ untuk _screens_ dan sistem _upload_ foto yang tetap disesuaikan supaya sesuai dengan fungsional yang diharapkan dengan beberapa iterasi *prompting* jika diperlukan), serta proses _debugging_. Ketika saya menggunakan AI, terdapat beberapa keterbatasan seperti AI tidak tahu konteks pasti bagian modul yang saya kerjakan sehingga diperlukan beberapa iterasi _prompting_ sampai semuanya sesuai dengan fungsional yang ditujukan. [Log chat lengkap penggunaan AI dapat dilihat di sini.](https://claude.ai/share/348be194-200a-45be-a2d1-f14aa9fbabbb)
+
+### User & Authentication
+
+### Food Waste Management
+
+### Discovery & Dashboard
