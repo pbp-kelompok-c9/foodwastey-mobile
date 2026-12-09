@@ -100,6 +100,18 @@ Untuk modul lain, gunakan klien yang sama: `context.read<AuthService>().api.get(
 Halaman Flutter modul ini: Masuk, Daftar, Profil saya, Ubah profil, Hapus akun, Direktori pengguna, dan Detail pengguna. Bila request modul mana pun mendapat respons 401 (token dicabut atau akun dihapus), sesi di aplikasi otomatis diakhiri.
 
 <!-- Modul lain: tambahkan tabel endpoint masing-masing di bawah ini. -->
+**Food Waste Reporting** (`food_waste_reporting/api_views.py`)
+
+| Method | Endpoint | Akses | Fungsi |
+| --- | --- | --- | --- |
+| GET | `/api/reports/?name=<text>/` | Login | Menampilkan laporan yang dibuat oleh pengguna yang sudah login beserta query nama (jika ada) |
+| POST | `/api/reports/` | Login | Membuat laporan baru melalui Report Form Page |
+| GET | `/api/reports/<uuid>/` | Login | Menampilkan detail dari laporan tertentu melalui Report Detail Page |
+| PATCH | `/api/reports/<uuid>/` | Login | Memperbarui laporan yang sudah dibuat secara parsial (tergantung field yang diganti) melalui tombol Edit di Report Detail Page |
+| DELETE | `/api/reports/<uuid>/` | Login | Menghapus laporan yang sudah dibuat melalui tombol Hapus di Report Detail Page |
+| PUT | `/api/reports/<uuid>/` | Login | (tidak digunakan dalam aplikasi ini, tetapi bisa digunakan untuk memperbarui informasi laporan secara keseluruhan) |
+
+Halaman Flutter modul ini: Report List Screen (Laporan Anda), Report Detail Page (Detail Laporan), Report Form (Buat Laporan/Edit Laporan). Semua halaman pada fitur ini hanya bisa diakses apabila pengguna sudah login. Jika belum, pengguna akan diarahkan untuk masuk terlebih dahulu.
 
 ### Branch
 
@@ -120,6 +132,13 @@ Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, men
 
 APK preview sudah lolos analisis Flutter, tes otomatis, dan build Android. Pengujian di perangkat fisik serta konfigurasi Bitrise belum diverifikasi.
 
-## Event Management mobile
+## Pengembangan Modul & AI Disclosure
+### Event Management
 
 Modul Acara menyediakan daftar dan pencarian, detail, tambah/edit, serta hapus acara melalui API Django REST Framework. Hak kelola mengikuti EO/pemilik acara dan superuser; waktu ditampilkan dalam WIB. [Endpoint, desain, dan panduan integrasi](docs/event-management.md).
+
+### Food Waste Reporting
+
+Setiap User yang sudah terautentikasi dapat melakukan operasi CRUD untuk laporan. User terautentikasi dapat membuat laporan dari halaman utama Laporan dengan mengklik tombol "+ Buat Laporan" dengan melakukan input foto, Nama Makanan, Porsi (maksimal 1000, jika lebih banyak disarankan membuat laporan terpisah), Waktu Kedaluwarsa, Lokasi spesifik letak sisa makanan yang dilaporkan, Event (terintegrasi dengan modul Event, sehingga EO harus membuat Event sebelum pelapor dapat melaporkan), Opsi Penjemputan (diantar/ambil sendiri), serta Deskripsi Tambahan. Setelah ditambahkan, User dapat melihat feedback bahwa Laporan sudah ditambahkan dan laporan akan muncul sebagai kartu pada halaman utama Laporan. Laporan yang ditampilkan pada halaman utama Laporan hanya laporan yang dilaporkan oleh User yang sedang terautentikasi tersebut.
+
+**AI Disclosure:** Modul ini dibantu pengembangannya dengan Claude AI. Claude membantu dalam hal Backend DRF, UI Flutter (membuatkan _broilerplate code_ untuk _screens_ dan sistem _upload_ foto yang tetap disesuaikan supaya sesuai dengan fungsional yang diharapkan dengan beberapa iterasi *prompting* jika diperlukan), serta proses _debugging_. Ketika saya menggunakan AI, terdapat beberapa keterbatasan seperti AI tidak tahu konteks pasti bagian modul yang saya kerjakan sehingga diperlukan beberapa iterasi _prompting_ sampai semuanya sesuai dengan fungsional yang ditujukan. [Log chat lengkap penggunaan AI dapat dilihat di sini.](https://claude.ai/share/348be194-200a-45be-a2d1-f14aa9fbabbb)
