@@ -112,8 +112,9 @@ void main() {
     var calls = 0;
     final api = ApiClient(
       baseUrl: 'http://test',
-      client: MockClient((_) async {
-        calls++;
+      client: MockClient((request) async {
+        // Beranda (Discovery) ikut memuat data; yang dihitung hanya registrasi.
+        if (request.url.path.startsWith('/api/auth/')) calls++;
         return _json({}, 404);
       }),
     );

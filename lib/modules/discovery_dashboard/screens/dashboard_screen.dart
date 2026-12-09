@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../widgets/app_drawer.dart';
+import '../../auth/services/auth_service.dart';
 import '../models/dashboard_data.dart';
 import '../services/discovery_dashboard_service.dart';
 
@@ -17,12 +19,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    dashboardFuture = DiscoveryDashboardService.fetchDashboard();
+    dashboardFuture = DiscoveryDashboardService.fetchDashboard(
+      context.read<AuthService>().api,
+    );
   }
 
   Future<void> refreshDashboard() async {
     setState(() {
-      dashboardFuture = DiscoveryDashboardService.fetchDashboard();
+      dashboardFuture = DiscoveryDashboardService.fetchDashboard(
+        context.read<AuthService>().api,
+      );
     });
 
     try {

@@ -233,14 +233,18 @@ class _PickupDialogState extends State<PickupDialog> {
               if (photoBytes != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.memory(
-                    photoBytes!,
+                  child: SizedBox(
+                    width: 280,
                     height: 180,
-                    width: double.infinity,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) {
-                      return const Text('Preview foto tidak tersedia.');
-                    },
+                    child: Image.memory(
+                      photoBytes!,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) {
+                        return const Center(
+                          child: Text('Preview foto tidak tersedia.'),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
