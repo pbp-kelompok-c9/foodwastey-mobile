@@ -188,6 +188,10 @@ Gemini juga digunakan untuk pembentukan tests pada modul ini. Ketika test yang d
 
 Modul ini menyediakan halaman Masuk, Daftar Akun, Profil Saya, Ubah Profil, Hapus Akun, Direktori Pengguna, dan Detail Pengguna. Login memakai token DRF yang disimpan di perangkat, sehingga sesi dipulihkan otomatis saat aplikasi dibuka ulang; bila koneksi gagal, token tidak dihapus dan beranda menampilkan tombol coba lagi. `ApiClient` dipakai bersama semua modul dan otomatis mengakhiri sesi bila server membalas 401. Form divalidasi di aplikasi sebelum dikirim, error dari server ditampilkan di bawah kolom yang bersangkutan, dan setiap aksi memberi umpan balik lewat SnackBar. Kontak (nomor HP dan ID LINE) di direktori hanya dikirim server ke pengguna yang sudah login. Modul ini juga menyiapkan kerangka bersama aplikasi: tema, drawer, dan bottom navigation bar.
 
+**AI Disclosure:** Dalam pengerjaan modul dan proyek ini, saya menggunakan kecerdasan buatan (AI) secara terbatas sebagai alat bantu belajar. Penggunaannya mencakup: (1) brainstorming ide dan pendekatan awal; (2) meminta penjelasan konsep dan langkah-langkah pengerjaan secara bertahap (step by step); serta (3) meminta saran dan alternatif solusi untuk kendala atau error yang saya temui pada kode saya.
+
+Seluruh keputusan akhir, penulisan dan penyesuaian kode, pengujian, serta pemahaman terhadap hasil akhir tetap saya lakukan sendiri. Saya telah memeriksa dan memahami setiap saran dari AI sebelum menggunakannya, dan saya bertanggung jawab penuh atas seluruh isi pekerjaan ini.
+
 ### Food Waste Management
 
 ### Discovery & Dashboard
