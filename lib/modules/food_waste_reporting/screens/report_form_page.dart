@@ -118,6 +118,7 @@ class _ReportFormPageState extends State<ReportFormPage> {
     if (_bestBefore != null && _bestBefore != r.bestBefore) {
       changes['best_before'] = _bestBefore!.toUtc().toIso8601String();
     }
+
     return changes;
   }
 
@@ -139,8 +140,8 @@ class _ReportFormPageState extends State<ReportFormPage> {
     if (_isEdit) {
       // mode edit
       final changes = _changedFields();
-      if (changes.isEmpty) {
-        Navigator.pop(context, false); // tidak ada yang berubah
+      if (changes.isEmpty && _pickedImage == null) {
+        Navigator.pop(context, false); // tidak ada yang berubah, tidak ada penanda berhasil diperbarui
         return;
       }
       await context.read<ReportService>().updateReport(
