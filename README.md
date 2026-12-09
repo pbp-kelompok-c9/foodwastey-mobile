@@ -2,6 +2,10 @@
 
 Proyek Akhir Semester PBP C — Kelompok C9.
 
+## 🌍 Landing Page
+
+[Buka landing page FoodWastey](https://foodwastey.vercel.app) — halaman pengenalan FoodWastey berisi penjelasan aplikasi, tautan unduh APK Android, dan tautan ke versi web.
+
 ## Rilis Android
 
 Setiap push ke `main` yang lolos analisis, tes, dan build menerbitkan APK di [GitHub Releases](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/latest). Unduh `app-release.apk` di bagian **Assets**.
