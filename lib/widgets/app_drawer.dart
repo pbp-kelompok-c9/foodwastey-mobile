@@ -11,7 +11,6 @@ import '../modules/auth/screens/profile_screen.dart';
 import '../modules/auth/screens/register_screen.dart';
 import '../modules/auth/screens/user_list_screen.dart';
 import '../modules/auth/services/auth_service.dart';
-import '../modules/discovery_dashboard/screens/discovery_dashboard_screen.dart';
 import '../modules/food_waste_management/screens/food_waste_management_screen.dart';
 import '../modules/food_waste_reporting/screens/report_list_screen.dart';
 
@@ -94,7 +93,10 @@ class AppDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
             title: const Text('Dashboard'),
-            onTap: () => _push(context, const DiscoveryDashboardScreen()),
+            onTap: () {
+              Navigator.of(context).pop(); // tutup drawer
+              MainShell.goTo(context, 3);
+            },
           ),
 
           const Divider(),

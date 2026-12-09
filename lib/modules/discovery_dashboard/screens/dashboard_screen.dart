@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../widgets/app_drawer.dart';
+import '../../auth/services/auth_service.dart';
 import '../models/dashboard_data.dart';
 import '../services/discovery_dashboard_service.dart';
 
@@ -16,12 +19,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    dashboardFuture = DiscoveryDashboardService.fetchDashboard();
+    dashboardFuture = DiscoveryDashboardService.fetchDashboard(
+      context.read<AuthService>().api,
+    );
   }
 
   Future<void> refreshDashboard() async {
     setState(() {
-      dashboardFuture = DiscoveryDashboardService.fetchDashboard();
+      dashboardFuture = DiscoveryDashboardService.fetchDashboard(
+        context.read<AuthService>().api,
+      );
     });
 
     try {
@@ -95,84 +102,88 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<DashboardData>(
-      future: dashboardFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Dashboard')),
+      drawer: const AppDrawer(),
+      body: FutureBuilder<DashboardData>(
+        future: dashboardFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-        if (snapshot.hasError || !snapshot.hasData) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                const SizedBox(height: 12),
-                const Text('Gagal memuat data Dashboard'),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: refreshDashboard,
-                  child: const Text('Coba Lagi'),
-                ),
-              ],
-            ),
-          );
-        }
-
-        final data = snapshot.data!;
-
-        return RefreshIndicator(
-          onRefresh: refreshDashboard,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            children: [
-              const Text(
-                'Dashboard',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              ),
-              const Text('Ringkasan pengelolaan food waste'),
-              const SizedBox(height: 20),
-              Row(
+          if (snapshot.hasError || !snapshot.hasData) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: summaryCard(
-                      'Total Laporan',
-                      data.totalLaporan,
-                      Icons.assignment_outlined,
-                      Colors.green,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: summaryCard(
-                      'Total Porsi',
-                      data.totalPorsi,
-                      Icons.restaurant_outlined,
-                      Colors.orange,
-                    ),
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 12),
+                  const Text('Gagal memuat data Dashboard'),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: refreshDashboard,
+                    child: const Text('Coba Lagi'),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              statisticsCard(
-                'Status Verifikasi',
-                data.statusVerifikasi,
-                'verification_status',
-              ),
-              const SizedBox(height: 8),
-              statisticsCard(
-                'Status Penanganan',
-                data.statusPenanganan,
-                'handling_status',
-              ),
-              const SizedBox(height: 8),
-              statisticsCard('Tindak Lanjut', data.tindakLanjut, 'follow_up'),
-            ],
-          ),
-        );
-      },
+            );
+          }
+
+          final data = snapshot.data!;
+
+          return RefreshIndicator(
+            onRefresh: refreshDashboard,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: [
+                const Text(
+                  'Dashboard',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                ),
+                const Text('Ringkasan pengelolaan food waste'),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: summaryCard(
+                        'Total Laporan',
+                        data.totalLaporan,
+                        Icons.assignment_outlined,
+                        Colors.green,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: summaryCard(
+                        'Total Porsi',
+                        data.totalPorsi,
+                        Icons.restaurant_outlined,
+                        Colors.orange,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                statisticsCard(
+                  'Status Verifikasi',
+                  data.statusVerifikasi,
+                  'verification_status',
+                ),
+                const SizedBox(height: 8),
+                statisticsCard(
+                  'Status Penanganan',
+                  data.statusPenanganan,
+                  'handling_status',
+                ),
+                const SizedBox(height: 8),
+                statisticsCard('Tindak Lanjut', data.tindakLanjut, 'follow_up'),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
