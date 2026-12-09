@@ -137,6 +137,21 @@ class _ReportListScreenState extends State<ReportListScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
                       // search bar fixed position
+                      PinnedHeaderSliver(
+                        child: ColoredBox(
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("Laporan yang anda buat", style: TextStyle(fontSize: 26, fontWeight: FontWeight(900))),
+                                Text("Laporkan sisa makanan yang Anda sendiri temukan pada acara."),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                       SliverPersistentHeader(
                         pinned: true,
                         delegate: _SearchHeaderDelegate(
