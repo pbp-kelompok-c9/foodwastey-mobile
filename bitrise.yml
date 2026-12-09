@@ -37,7 +37,7 @@ workflows:
             - content: |-
                 #!/usr/bin/env bash
                 set -euo pipefail
-                flutter build apk --release
+                bash scripts/build-release.sh "$BITRISE_BUILD_NUMBER"
                 mkdir -p "$BITRISE_DEPLOY_DIR"
                 cp build/app/outputs/flutter-apk/app-release.apk "$BITRISE_DEPLOY_DIR/app-release.apk"
       - deploy-to-bitrise-io@2:
