@@ -141,7 +141,10 @@ class _ReportFormPageState extends State<ReportFormPage> {
       // mode edit
       final changes = _changedFields();
       if (changes.isEmpty && _pickedImage == null) {
-        Navigator.pop(context, false); // tidak ada yang berubah, tidak ada penanda berhasil diperbarui
+        Navigator.pop(
+          context,
+          false,
+        ); // tidak ada yang berubah, tidak ada penanda berhasil diperbarui
         return;
       }
       await context.read<ReportService>().updateReport(

@@ -165,6 +165,8 @@ Setiap User yang sudah terautentikasi dapat melakukan operasi CRUD untuk laporan
 
 **AI Disclosure:** Modul ini dibantu pengembangannya dengan Claude AI. Claude membantu dalam hal Backend DRF, UI Flutter (membuatkan _broilerplate code_ untuk _screens_ dan sistem _upload_ foto yang tetap disesuaikan supaya sesuai dengan fungsional yang diharapkan dengan beberapa iterasi *prompting* jika diperlukan), serta proses _debugging_. Ketika saya menggunakan AI, terdapat beberapa keterbatasan seperti AI tidak tahu konteks pasti bagian modul yang saya kerjakan sehingga diperlukan beberapa iterasi _prompting_ sampai semuanya sesuai dengan fungsional yang ditujukan. [Log chat lengkap penggunaan AI dapat dilihat di sini.](https://claude.ai/share/348be194-200a-45be-a2d1-f14aa9fbabbb)
 
+Gemini juga digunakan untuk pembentukan tests pada modul ini. Ketika test yang dibuat Gemini tidak berhasil, dilakukan iterasi berkali-kali supaya testnya lolos semua, lalu kode diganti baik dari struktur test maupun kode screen yang sudah ada. [Log chat lengkap penggunaan AI dapat dilihat di sini.](https://share.gemini.google/Zc43spUBhZde)
+
 ### User & Authentication
 
 ### Food Waste Management
