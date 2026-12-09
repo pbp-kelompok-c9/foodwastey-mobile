@@ -12,6 +12,7 @@ import '../modules/auth/screens/register_screen.dart';
 import '../modules/auth/screens/user_list_screen.dart';
 import '../modules/auth/services/auth_service.dart';
 import '../modules/discovery_dashboard/screens/discovery_dashboard_screen.dart';
+import '../modules/food_waste_management/screens/food_waste_management_screen.dart';
 import '../modules/food_waste_reporting/screens/report_list_screen.dart';
 
 /// Navigasi utama aplikasi. Setiap modul menambahkan ListTile ke bagiannya.
@@ -84,6 +85,12 @@ class AppDrawer extends StatelessWidget {
             onTap: () => _push(context, const ReportListScreen()),
           ),
 
+          if (account?.isAdmin == true)
+            ListTile(
+              leading: const Icon(Icons.inventory_2_outlined),
+              title: const Text('Kelola'),
+              onTap: () => _push(context, const FoodWasteManagementScreen()),
+            ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
             title: const Text('Dashboard'),

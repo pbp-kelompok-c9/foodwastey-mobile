@@ -339,6 +339,7 @@ class _ReviewDetailState extends State<_ReviewDetail> {
     final source = Uri.parse(service.api.baseUrl).resolve(url).toString();
     Widget picture(BoxFit fit) => Image.network(
       source,
+      webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
       fit: fit,
       semanticLabel: label,
       errorBuilder: (_, _, _) => Center(child: Text('$label gagal dimuat.')),
