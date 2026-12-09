@@ -168,7 +168,7 @@ Modul Acara menyediakan daftar dan pencarian, detail, tambah/edit, serta hapus a
 
 **Penyesuaian desain:** mengikuti DM Sans dan palet kelompok, memakai `AppColors.inkDarker` untuk teks, card `AppColors.white` untuk informasi detail, serta judul appbar Acara, Detail Acara, Buat Acara, dan Edit Acara.
 
-**AI Disclosure:** implementasi, peninjauan API, penyesuaian UI, serta pengujian Event Management dibantu ChatGPT. Catatan dan panduan pengujian tersedia di dokumentasi modul.
+**AI Disclosure:** ChatGPT digunakan untuk saran desain, perbaikan kode, dan pengujian.
 
 ### Food Waste Reporting
 
