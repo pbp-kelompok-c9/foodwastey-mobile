@@ -4,6 +4,8 @@ Halaman Acara tersedia melalui drawer dan tetap memakai `EventManagementScreen`,
 
 ## Fitur
 
+- Daftar, pencarian, dan detail hanya tersedia setelah login. Pengunjung melihat ajakan Masuk tanpa mengambil data acara. Data layar dibersihkan saat logout atau akun berganti. API menolak akses baca tanpa autentikasi.
+
 - Daftar acara dengan pencarian nama/lokasi, pagination, tarik untuk memuat ulang, serta tampilan loading, kosong, dan gagal.
 - Detail acara menampilkan tanggal dalam WIB, lokasi, penyelenggara, dan deskripsi.
 - EO dapat membuat acara dan mengubah atau menghapus acara miliknya. Superuser dapat mengelola semua acara. Staff biasa tidak otomatis mendapat hak EO.
@@ -46,3 +48,8 @@ Uji di HP/emulator: login sebagai EO, buat acara, pastikan muncul pada situs web
 ## Penggunaan AI
 
 Modul ini dikembangkan dengan bantuan ChatGPT untuk implementasi, peninjauan kontrak API, rancangan layar, dan pengujian. Hasil pengujian yang dicatat harus sesuai dengan pemeriksaan yang benar-benar dijalankan.
+## Revisi UI dan akses — 9 Desember 2026
+
+Mengikuti review kelompok: teks memakai `AppColors.inkDarker`, judul utama memakai bobot 900, informasi detail dikelompokkan dalam card `AppColors.white`, dan tanggal/lokasi/penyelenggara memakai `InputDecorator`. Judul appbar mengikuti kapitalisasi Detail Acara, Buat Acara, dan Edit Acara. Tema dan navigasi bersama tetap mengikuti komponen kelompok.
+
+Endpoint baca dan form acara memerlukan login. Peserta hanya membaca; EO membuat dan mengelola miliknya; superuser dapat membuat dan mengelola semua acara tanpa grup EO. Staff biasa tidak otomatis menjadi EO.

@@ -5,6 +5,7 @@ import '../../../core/api_client.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/event.dart';
 import '../services/event_service.dart';
+import '../widgets/event_login_prompt.dart';
 
 class EventFormScreen extends StatefulWidget {
   const EventFormScreen({super.key, this.event});
@@ -46,6 +47,14 @@ class _EventFormScreenState extends State<EventFormScreen> {
     _location.dispose();
     _description.dispose();
     super.dispose();
+  }
+
+  bool get _canManage {
+    final account = context.read<AuthService>().account;
+    return account != null &&
+        (account.isSuperuser ||
+            (account.isEo &&
+                (widget.event == null || widget.event!.ownerId == account.id)));
   }
 
   String? _field(String key) => _fieldErrors[key]?.join('\n');
@@ -125,6 +134,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   }
 
   Future<void> _save() async {
+    if (!_canManage) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _error = null;
@@ -172,12 +182,24 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final account = context.watch<AuthService>().account;
+    final title = widget.event == null ? 'Buat Acara' : 'Edit Acara';
+    if (!_canManage) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: account == null
+            ? const EventLoginPrompt()
+            : const Center(
+                child: Text(
+                  'Kamu tidak memiliki izin untuk mengelola acara ini.',
+                ),
+              ),
+      );
+    }
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(widget.event == null ? 'Buat acara' : 'Edit acara'),
-        ),
+        appBar: AppBar(title: Text(title)),
         body: AbsorbPointer(
           absorbing: _saving,
           child: Form(
