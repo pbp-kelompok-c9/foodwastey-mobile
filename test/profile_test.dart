@@ -83,8 +83,10 @@ void main() {
     online = true;
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
-    expect(find.text('Halo, peserta!'), findsOneWidget);
     expect(find.text('Sesi belum bisa dipulihkan'), findsNothing);
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('@peserta · Peserta'), findsOneWidget);
   });
 
   test('401 from any module ends the session', () async {
@@ -213,7 +215,7 @@ void main() {
       (r) => r.url.path == '/api/auth/delete-account/',
     );
     expect((jsonDecode(request.body) as Map)['confirm_username'], 'peserta');
-    expect(find.text('Selamat datang di FoodWastey'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Beranda'), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getString('auth_token'),
       isNull,

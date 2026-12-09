@@ -73,7 +73,7 @@ void main() {
     );
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang di FoodWastey'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Beranda'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -99,8 +99,9 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Halo, peserta!'), findsOneWidget);
-    expect(find.text('Kamu masuk sebagai Event Organizer.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('@peserta · Event Organizer'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('auth_token'), 'abc123');
   });

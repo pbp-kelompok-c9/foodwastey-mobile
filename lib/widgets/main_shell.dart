@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
-import '../modules/discovery_dashboard/screens/discovery_dashboard_screen.dart';
+import '../modules/discovery_dashboard/screens/dashboard_screen.dart';
+import '../modules/discovery_dashboard/screens/discovery_screen.dart';
 import '../modules/auth/screens/profile_screen.dart';
 import '../modules/event_management/screens/event_management_screen.dart';
 import '../modules/food_waste_reporting/screens/report_list_screen.dart';
-import '../screens/home_screen.dart';
 
 /// Satu tab di bottom navigation bar.
 class NavTab {
@@ -32,7 +32,7 @@ class MainShell extends StatefulWidget {
     NavTab(
       label: 'Beranda',
       icon: Icons.home_outlined,
-      builder: (_) => const HomeScreen(),
+      builder: (_) => const DiscoveryScreen(),
     ),
     NavTab(
       label: 'Acara',
@@ -47,7 +47,7 @@ class MainShell extends StatefulWidget {
     NavTab(
       label: 'Dashboard',
       icon: Icons.bar_chart,
-      builder: (_) => const DiscoveryDashboardScreen(),
+      builder: (_) => const DashboardScreen(),
     ),
     NavTab(
       label: 'Profil',

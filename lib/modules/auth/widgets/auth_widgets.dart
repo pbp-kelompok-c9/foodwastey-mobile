@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../services/auth_service.dart';
 
 /// Kotak pesan error umum (mis. "Username atau password salah").
 class ErrorBanner extends StatelessWidget {
@@ -28,6 +31,29 @@ class ErrorBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Banner "Sesi belum bisa dipulihkan" + tombol coba lagi, ditampilkan di Beranda
+/// bila token tersimpan gagal dipulihkan karena koneksi/server bermasalah.
+class SessionRestoreBanner extends StatelessWidget {
+  const SessionRestoreBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthService>();
+    if (auth.restoreError == null) return const SizedBox.shrink();
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.cloud_off),
+        title: const Text('Sesi belum bisa dipulihkan'),
+        subtitle: Text(auth.restoreError!),
+        trailing: TextButton(
+          onPressed: auth.restore,
+          child: const Text('Coba lagi'),
+        ),
       ),
     );
   }

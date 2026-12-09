@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foodwastey_mobile/core/api_client.dart';
 import 'package:foodwastey_mobile/main.dart';
 import 'package:foodwastey_mobile/modules/auth/services/auth_service.dart';
+import 'package:foodwastey_mobile/widgets/main_shell.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +16,11 @@ http.Response _json(Object body, [int status = 200]) => http.Response(
   headers: {'content-type': 'application/json'},
 );
 
-Finder _tab(String label) => find.bySemanticsLabel(label);
+// Cari tab di bottom navbar saja (judul AppBar bisa sama, mis. "Beranda").
+Finder _tab(String label) => find.descendant(
+  of: find.byType(AppBottomNavBar),
+  matching: find.bySemanticsLabel(label),
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -43,7 +48,7 @@ void main() {
     ]) {
       expect(_tab(label), findsOneWidget);
     }
-    expect(find.text('Selamat datang di FoodWastey'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Beranda'), findsOneWidget);
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     expect(find.text('Kelola'), findsNothing);
@@ -54,7 +59,7 @@ void main() {
 
     await tester.tap(_tab('Dashboard'));
     await tester.pumpAndSettle();
-    expect(find.text('Discovery & Dashboard'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Dashboard'), findsOneWidget);
 
     await tester.tap(_tab('Laporan'));
     await tester.pumpAndSettle();
@@ -66,7 +71,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang di FoodWastey'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Beranda'), findsOneWidget);
   });
 
   testWidgets(
@@ -97,7 +102,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_tab('Dashboard'));
       await tester.pumpAndSettle();
-      expect(find.text('Discovery & Dashboard'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Dashboard'), findsOneWidget);
       expect(find.text('Manajemen Food Waste'), findsNothing);
     },
   );
