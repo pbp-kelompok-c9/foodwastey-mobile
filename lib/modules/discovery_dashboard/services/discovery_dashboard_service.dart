@@ -10,52 +10,34 @@ import '../models/dashboard_data.dart';
 class DiscoveryDashboardService {
   static const String baseUrl = apiBaseUrl;
 
-  static Future<DashboardData> fetchDashboard() async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/api/dashboard/'),
-    ).timeout(const Duration(seconds: 15));
+  static Future<DashboardData> fetchDashboard(
+    ApiClient api,
+  ) async {
+    final data = await api.get('/api/dashboard/');
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(utf8.decode(response.bodyBytes));
-
-      return DashboardData.fromJson(data);
-    }
-
-    throw Exception(
-      'Gagal mengambil data Dashboard (${response.statusCode})',
-    );
+    return DashboardData.fromJson(data);
   }
 
-  static Future<List<DiscoveryReport>> fetchDiscovery({
+  static Future<List<DiscoveryReport>> fetchDiscovery(
+    ApiClient api, {
     String keyword = '',
     String lokasi = '',
     String acara = '',
   }) async {
-    final uri = Uri.parse('$baseUrl/api/discovery/').replace(
-      queryParameters: {
+    final data = await api.get(
+      '/api/discovery/',
+      query: {
         'keyword': keyword,
         'lokasi': lokasi,
         'acara': acara,
       },
     );
 
-    final response = await http.get(uri).timeout(
-      const Duration(seconds: 15),
-    );
+    final List<dynamic> results = data['results'];
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(utf8.decode(response.bodyBytes));
-
-      final List<dynamic> results = data['results'];
-
-      return results
-          .map((item) => DiscoveryReport.fromJson(item))
-          .toList();
-    }
-
-    throw Exception(
-      'Gagal mengambil data Discovery (${response.statusCode})',
-    );
+    return results
+        .map((item) => DiscoveryReport.fromJson(item))
+        .toList();
   }
 
   static Future<Map<String, dynamic>> startPickup(

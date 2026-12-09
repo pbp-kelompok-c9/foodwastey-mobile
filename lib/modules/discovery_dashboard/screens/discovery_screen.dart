@@ -24,9 +24,11 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
 
   @override
   void initState() {
-    super.initState();
-    discoveryFuture = DiscoveryDashboardService.fetchDiscovery();
-  }
+  super.initState();
+  discoveryFuture = DiscoveryDashboardService.fetchDiscovery(
+    context.read<AuthService>().api,
+  );
+}
 
   @override
   void dispose() {
@@ -35,14 +37,15 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   }
 
   Future<void> refreshDiscovery() async {
-    setState(() {
-      discoveryFuture = DiscoveryDashboardService.fetchDiscovery(
-        keyword: searchController.text.trim(),
-      );
+  setState(() {
+    discoveryFuture = DiscoveryDashboardService.fetchDiscovery(
+      context.read<AuthService>().api,
+      keyword: searchController.text.trim(),
+    );
     });
 
     try {
-      await discoveryFuture;
+    await discoveryFuture;
     } catch (_) {}
   }
 
