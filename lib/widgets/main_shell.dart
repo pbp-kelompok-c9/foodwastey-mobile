@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../modules/discovery_dashboard/screens/discovery_dashboard_screen.dart';
 import '../modules/auth/screens/profile_screen.dart';
 import '../modules/event_management/screens/event_management_screen.dart';
 import '../modules/food_waste_reporting/screens/report_list_screen.dart';
@@ -43,11 +44,10 @@ class MainShell extends StatefulWidget {
       icon: Icons.assignment_outlined,
       builder: (_) => const ReportListScreen(),
     ),
-    // Ganti dengan halaman modul Discovery & Dashboard setelah branch-nya di-merge.
     NavTab(
       label: 'Dashboard',
       icon: Icons.bar_chart,
-      builder: (_) => const _DashboardPlaceholder(),
+      builder: (_) => const DiscoveryDashboardScreen(),
     ),
     NavTab(
       label: 'Profil',
@@ -190,18 +190,6 @@ class _NavItem extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _DashboardPlaceholder extends StatelessWidget {
-  const _DashboardPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard')),
-      body: const Center(child: Text('Modul Discovery & Dashboard')),
     );
   }
 }

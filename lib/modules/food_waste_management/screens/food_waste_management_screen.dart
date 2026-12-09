@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme.dart';
-import '../../auth/screens/profile_screen.dart';
 import '../../auth/screens/user_list_screen.dart';
 import '../../auth/services/auth_service.dart';
-import '../../event_management/screens/event_management_screen.dart';
-import '../../food_waste_reporting/screens/report_list_screen.dart';
 import '../models/report_review.dart';
 import '../services/management_service.dart';
 import '../widgets/management_widgets.dart';
@@ -97,60 +94,48 @@ class _ManagementHomeState extends State<_ManagementHome> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: page == null,
-    onPopInvokedWithResult: (popped, _) {
-      if (!popped) select(null);
-    },
-    child: Scaffold(
-      appBar: AppBar(
-        toolbarHeight: (83 - MediaQuery.paddingOf(context).top).clamp(
-          56.0,
-          83.0,
-        ),
-        leading: page == null
-            ? null
-            : BackButton(onPressed: () => select(null)),
-        title: Text(
-          page?.title ?? 'Manajemen',
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      toolbarHeight: (83 - MediaQuery.paddingOf(context).top).clamp(56.0, 83.0),
+      leading: page == null ? null : BackButton(onPressed: () => select(null)),
+      title: Text(
+        page?.title ?? 'Manajemen',
+        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
       ),
-      bottomNavigationBar: _bottomBar(),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
-            child: page == null
-                ? _landing()
-                : FutureBuilder<List<ReportReview>>(
-                    future: data,
-                    builder: (context, snapshot) {
-                      final done =
-                          snapshot.connectionState == ConnectionState.done;
-                      return RefreshIndicator(
-                        onRefresh: refresh,
-                        child: ListView(
-                          key: ValueKey(page),
-                          controller: scroll,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.all(16),
-                          children: [
-                            _tabs(),
-                            const SizedBox(height: 16),
-                            if (!done)
-                              const Center(child: CircularProgressIndicator())
-                            else if (snapshot.hasError)
-                              LoadError(snapshot.error!, refresh)
-                            else
-                              ..._content(snapshot.requireData),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-          ),
+    ),
+    body: SafeArea(
+      top: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 700),
+          child: page == null
+              ? _landing()
+              : FutureBuilder<List<ReportReview>>(
+                  future: data,
+                  builder: (context, snapshot) {
+                    final done =
+                        snapshot.connectionState == ConnectionState.done;
+                    return RefreshIndicator(
+                      onRefresh: refresh,
+                      child: ListView(
+                        key: ValueKey(page),
+                        controller: scroll,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          _tabs(),
+                          const SizedBox(height: 16),
+                          if (!done)
+                            const Center(child: CircularProgressIndicator())
+                          else if (snapshot.hasError)
+                            LoadError(snapshot.error!, refresh)
+                          else
+                            ..._content(snapshot.requireData),
+                        ],
+                      ),
+                    );
+                  },
+                ),
         ),
       ),
     ),
@@ -278,91 +263,6 @@ class _ManagementHomeState extends State<_ManagementHome> {
       );
     },
   );
-
-  Widget _bottomBar() {
-    final destinations = <(String, Widget, VoidCallback)>[
-      (
-        'Beranda',
-        const Icon(Icons.home_outlined),
-        () => Navigator.of(context).popUntil((r) => r.isFirst),
-      ),
-      (
-        'Acara',
-        const Icon(Icons.map_outlined),
-        () => open(const EventManagementScreen()),
-      ),
-      (
-        'Laporan',
-        Image.asset('assets/management/report.png', width: 30, height: 35),
-        () => open(const ReportListScreen()),
-      ),
-      ('Dashboard', const Icon(Icons.bar_chart_rounded), () => select(null)),
-      (
-        'Profil',
-        const Icon(Icons.account_circle),
-        () => open(const ProfileScreen()),
-      ),
-    ];
-    return Material(
-      color: AppColors.accentDark,
-      elevation: 4,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              for (final (label, icon, navigate) in destinations)
-                Flexible(
-                  child: Semantics(
-                    selected: label == 'Dashboard',
-                    button: true,
-                    child: Material(
-                      color: label == 'Dashboard'
-                          ? AppColors.accentLightActive
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      child: InkWell(
-                        onTap: navigate,
-                        borderRadius: BorderRadius.circular(10),
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 65),
-                          width: 64,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              IconTheme(
-                                data: const IconThemeData(
-                                  size: 35,
-                                  color: AppColors.inkDarker,
-                                ),
-                                child: icon,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                label,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.inkDarker,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   List<Widget> _content(List<ReportReview> rows) => switch (page) {
     _Page.overview => _summary(rows),

@@ -44,21 +44,63 @@ void main() {
       expect(_tab(label), findsOneWidget);
     }
     expect(find.text('Selamat datang di FoodWastey'), findsOneWidget);
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kelola'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     // Halaman tab lain belum dibuat sebelum dibuka.
     expect(requested, isNot(contains('/api/reports/')));
 
+    await tester.tap(_tab('Dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discovery & Dashboard'), findsOneWidget);
+
     await tester.tap(_tab('Laporan'));
     await tester.pumpAndSettle();
-    expect(find.text('Anda belum membuat laporan.'), findsOneWidget);
+    expect(find.text('Masuk untuk membuat dan melihat laporan.'), findsOneWidget);
 
     await tester.tap(_tab('Acara'));
     await tester.pumpAndSettle();
-    expect(find.text('Modul Event Management'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Acara'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Selamat datang di FoodWastey'), findsOneWidget);
   });
+
+  testWidgets(
+    'Staff open management from Kelola and discovery from Dashboard',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'auth_token': 'staff-token'});
+      final api = ApiClient(
+        baseUrl: 'http://test',
+        client: MockClient((request) async {
+          if (request.url.path == '/api/auth/me/') {
+            return _json({
+              'user': {'id': 1, 'username': 'staf', 'is_admin': true},
+            });
+          }
+          return _json([], 200);
+        }),
+      );
+      await tester.pumpWidget(
+        FoodWasteyApp(authService: AuthService(api: api)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Kelola'));
+      await tester.pumpAndSettle();
+      expect(find.text('Manajemen Food Waste'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(_tab('Dashboard'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discovery & Dashboard'), findsOneWidget);
+      expect(find.text('Manajemen Food Waste'), findsNothing);
+    },
+  );
 
   testWidgets('Profil tab asks to log in, then shows the profile after login', (
     tester,
