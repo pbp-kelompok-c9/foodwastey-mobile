@@ -75,7 +75,7 @@ class AppDrawer extends StatelessWidget {
           // ---- Modul lain (Event, Reporting, Management, Discovery) tambahkan di sini.
           ListTile(
             leading: const Icon(Icons.event_outlined),
-            title: const Text('Event Management'),
+            title: const Text('Acara'),
             onTap: () => _push(context, const EventManagementScreen()),
           ),
           ListTile(
@@ -86,7 +86,7 @@ class AppDrawer extends StatelessWidget {
 
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
-            title: const Text('Discovery & Dashboard'),
+            title: const Text('Dashboard'),
             onTap: () => _push(context, const DiscoveryDashboardScreen()),
           ),
 
