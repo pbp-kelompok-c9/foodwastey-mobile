@@ -11,6 +11,7 @@ import 'package:foodwastey_mobile/modules/auth/services/auth_service.dart';
 import 'package:foodwastey_mobile/modules/event_management/models/event.dart';
 import 'package:foodwastey_mobile/modules/event_management/services/event_service.dart';
 import 'package:foodwastey_mobile/modules/event_management/screens/event_management_screen.dart';
+import 'package:foodwastey_mobile/modules/event_management/screens/event_detail_screen.dart';
 import 'package:foodwastey_mobile/modules/event_management/screens/event_form_screen.dart';
 
 Map<String, dynamic> eventJson({String date = '2030-01-01T17:30:00Z'}) => {
@@ -37,6 +38,86 @@ Widget app(AuthService auth, Widget child) => ChangeNotifierProvider.value(
 );
 
 void main() {
+  testWidgets(
+    'guest sees login prompt without fetching list, detail, or form',
+    (tester) async {
+      final auth = AuthService(
+        api: api((_) async {
+          fail('Guest must not request event data');
+        }),
+      );
+      for (final screen in <Widget>[
+        const EventManagementScreen(),
+        const EventDetailScreen(eventId: 7),
+        const EventFormScreen(),
+      ]) {
+        await tester.pumpWidget(app(auth, screen));
+        await tester.pumpAndSettle();
+        expect(find.text('Masuk'), findsOneWidget);
+        expect(find.text('Festival Berbagi'), findsNothing);
+        expect(find.text('Temukan acara berbagi'), findsNothing);
+      }
+    },
+  );
+
+  testWidgets('login loads events and logout removes cached event data', (
+    tester,
+  ) async {
+    var calls = 0;
+    final auth = AuthService(
+      api: api((_) async {
+        calls++;
+        return json({
+          'count': 1,
+          'next': null,
+          'results': [eventJson()],
+        });
+      }),
+    );
+    await tester.pumpWidget(app(auth, const EventManagementScreen()));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    auth.account = const Account(
+      id: 1,
+      username: 'participant',
+      email: '',
+      isAdmin: false,
+      isEo: false,
+    );
+    auth.notifyListeners();
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(find.text('Festival Berbagi'), findsOneWidget);
+    auth.account = null;
+    auth.notifyListeners();
+    await tester.pumpAndSettle();
+    expect(find.text('Festival Berbagi'), findsNothing);
+    expect(find.text('Masuk'), findsOneWidget);
+    expect(calls, 1);
+  });
+
+  testWidgets(
+    'superuser from API payload can open create form without EO role',
+    (tester) async {
+      final auth = AuthService(
+        api: api((_) async => json({'count': 0, 'next': null, 'results': []})),
+      );
+      auth.account = Account.fromJson({
+        'id': 1,
+        'username': 'root',
+        'email': '',
+        'is_admin': true,
+        'is_superuser': true,
+        'is_eo': false,
+      });
+      await tester.pumpWidget(app(auth, const EventManagementScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buat acara'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventFormScreen), findsOneWidget);
+    },
+  );
+
   test('event timestamps render in WIB across midnight', () {
     final event = Event.fromJson(eventJson());
     expect(eventDateLabel(event.date), '2 Jan 2030, 00:30 WIB');
@@ -147,6 +228,13 @@ void main() {
         sent = jsonDecode(request.body) as Map<String, dynamic>;
         return json(original);
       }),
+    );
+    auth.account = const Account(
+      id: 1,
+      username: 'organizer',
+      email: '',
+      isAdmin: false,
+      isEo: true,
     );
     await tester.pumpWidget(
       app(auth, EventFormScreen(event: Event.fromJson(original))),

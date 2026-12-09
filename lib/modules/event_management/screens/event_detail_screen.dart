@@ -7,6 +7,7 @@ import '../../auth/services/auth_service.dart';
 import '../models/event.dart';
 import '../services/event_service.dart';
 import 'event_form_screen.dart';
+import '../widgets/event_login_prompt.dart';
 
 class EventDetailScreen extends StatefulWidget {
   const EventDetailScreen({super.key, required this.eventId});
@@ -19,13 +20,29 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   Event? _event;
   String? _error;
   bool _loading = true, _deleting = false;
+  int? _shownFor;
+  int _request = 0;
+
   @override
-  void initState() {
-    super.initState();
-    _load();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final accountId = context.watch<AuthService>().account?.id;
+    if (accountId == _shownFor) return;
+    _shownFor = accountId;
+    ++_request;
+    _event = null;
+    _error = null;
+    _loading = true;
+    if (accountId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
   }
 
   Future<void> _load() async {
+    if (context.read<AuthService>().account == null) return;
+    final request = ++_request;
     setState(() {
       _loading = true;
       _error = null;
@@ -33,13 +50,15 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     try {
       final event = await EventService(context.read<AuthService>().api)
           .detail(widget.eventId);
-      if (mounted) setState(() => _event = event);
+      if (mounted && request == _request) setState(() => _event = event);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted && request == _request) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Detail acara belum dapat dimuat.');
+      if (mounted && request == _request) {
+        setState(() => _error = 'Detail acara belum dapat dimuat.');
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && request == _request) setState(() => _loading = false);
     }
   }
 
@@ -92,8 +111,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         (account.isSuperuser ||
             (account.isEo && account.id == _event!.ownerId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail acara')),
-      body: _loading
+      appBar: AppBar(title: const Text('Detail Acara')),
+      body: account == null
+          ? const EventLoginPrompt()
+          : _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? Center(
@@ -111,53 +132,69 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(24),
                 children: [
-                  const Icon(
-                    Icons.event_available_outlined,
-                    size: 64,
-                    color: AppColors.accentDark,
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    _event!.name,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppColors.ink,
-                      fontWeight: FontWeight.bold,
+                  Card(
+                    color: AppColors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Icon(
+                            Icons.event_available_outlined,
+                            size: 64,
+                            color: AppColors.accentDark,
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            _event!.name,
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(
+                                  color: AppColors.inkDarker,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                          const SizedBox(height: 24),
+                          _information(
+                            'Tanggal & waktu',
+                            eventDateLabel(_event!.date),
+                            Icons.schedule,
+                          ),
+                          const SizedBox(height: 16),
+                          _information(
+                            'Lokasi',
+                            _event!.location,
+                            Icons.place_outlined,
+                          ),
+                          if (_event!.latitude != null &&
+                              _event!.longitude != null)
+                            SelectableText(
+                              'Koordinat: ${_event!.latitude}, ${_event!.longitude}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          const SizedBox(height: 16),
+                          _information(
+                            'Penyelenggara',
+                            _event!.ownerName,
+                            Icons.person_outline,
+                          ),
+                          const Divider(height: 32),
+                          Text(
+                            'Tentang acara',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: AppColors.inkDarker,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _event!.description.isEmpty
+                                ? 'Belum ada deskripsi acara.'
+                                : _event!.description,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.schedule),
-                    title: const Text('Tanggal & waktu'),
-                    subtitle: Text(eventDateLabel(_event!.date)),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.place_outlined),
-                    title: const Text('Lokasi'),
-                    subtitle: SelectableText(_event!.location),
-                  ),
-                  if (_event!.latitude != null && _event!.longitude != null)
-                    SelectableText(
-                      'Koordinat: ${_event!.latitude}, ${_event!.longitude}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.person_outline),
-                    title: const Text('Penyelenggara'),
-                    subtitle: Text(_event!.ownerName),
-                  ),
-                  const Divider(height: 32),
-                  Text(
-                    'Tentang acara',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _event!.description.isEmpty
-                        ? 'Belum ada deskripsi acara.'
-                        : _event!.description,
                   ),
                   if (canEdit) ...[
                     const SizedBox(height: 32),
@@ -187,6 +224,21 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _information(String label, String value, IconData icon) {
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: AppColors.accentDark),
+        filled: true,
+        fillColor: AppColors.white,
+      ),
+      child: SelectableText(
+        value,
+        style: const TextStyle(color: AppColors.inkDarker),
+      ),
     );
   }
 }

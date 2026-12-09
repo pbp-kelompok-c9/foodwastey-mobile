@@ -120,10 +120,17 @@ Halaman Flutter modul ini: Report List Screen (Laporan Anda), Report Detail Page
 Halaman Flutter modul ini:
 
 **Event Management** (`event_management/api_views.py`)
+
 | Method | Endpoint | Akses | Fungsi |
 | --- | --- | --- | --- |
+| GET | `/api/events/?q=&page=` | Login | Daftar/pencarian acara dan pagination |
+| GET | `/api/events/<id>/` | Login | Detail acara |
+| POST | `/api/events/` | EO atau superuser | Membuat acara dengan akun pengirim sebagai penyelenggara |
+| PATCH | `/api/events/<id>/` | EO pemilik atau superuser | Mengubah acara |
+| DELETE | `/api/events/<id>/` | EO pemilik atau superuser | Menghapus acara yang belum mempunyai laporan terkait |
+| GET | `/api/events/locations/search/?q=` | EO atau superuser | Pencarian lokasi acara |
 
-Halaman Flutter modul ini:
+Halaman Flutter modul ini: Acara, Detail Acara, Buat Acara, dan Edit Acara, dengan dialog konfirmasi hapus. Pengunjung harus masuk sebelum melihat data acara. Logout membersihkan data acara dari layar. Superuser Django dapat membuat dan mengelola acara tanpa grup EO; staff biasa tidak otomatis mendapat hak EO.
 
 **Discovery & Dashboard** (`discovery_dashboard/api_views.py`)
 | Method | Endpoint | Akses | Fungsi |
@@ -150,14 +157,18 @@ Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, men
 
 ## ⬇️ Tautan APK
 
-[Unduh APK Android — Preview 1](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/download/v1.0.0-preview.1/app-release.apk) · [Catatan rilis](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/tag/v1.0.0-preview.1).
+[Unduh APK Android — Preview 1](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/download/v1.0.1-preview.2/app-release.apk) · [Catatan rilis](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/tag/v1.0.1-preview.2).
 
-APK preview sudah lolos analisis Flutter, tes otomatis, dan build Android. Pengujian di perangkat fisik serta konfigurasi Bitrise belum diverifikasi.
+APK preview sudah lolos analisis Flutter, tes otomatis, dan build Android. [Build Android Bitrise berhasil](https://app.bitrise.io/app/ce0fe767-3a51-4758-8eba-2af0aa942e42/build/d5e54746-9226-4058-8816-be2f90fc7616?tab=artifacts). Build tersebut merupakan preview sebelum revisi UI dan akses pada 9 Desember; pengujian di perangkat fisik belum dilakukan.
 
 ## Pengembangan Modul & AI Disclosure
 ### Event Management
 
-Modul Acara menyediakan daftar dan pencarian, detail, tambah/edit, serta hapus acara melalui API Django REST Framework. Hak kelola mengikuti EO/pemilik acara dan superuser; waktu ditampilkan dalam WIB. [Endpoint, desain, dan panduan integrasi](docs/event-management.md).
+Modul Acara menyediakan daftar dan pencarian, detail, tambah/edit, serta hapus acara melalui API Django REST Framework. Daftar, pencarian, dan detail acara memerlukan login. Peserta yang sudah login dapat membaca acara; EO dapat membuat acara dan mengubah/menghapus acara miliknya; superuser Django dapat membuat dan mengelola semua acara meskipun tidak menjadi anggota grup EO. Status staff saja tidak memberi hak kelola acara. Waktu ditampilkan dalam WIB. [Endpoint, desain, dan panduan integrasi](docs/event-management.md).
+
+**Penyesuaian desain:** mengikuti DM Sans dan palet kelompok, memakai `AppColors.inkDarker` untuk teks, card `AppColors.white` untuk informasi detail, serta judul appbar Acara, Detail Acara, Buat Acara, dan Edit Acara.
+
+**AI Disclosure:** implementasi, peninjauan API, penyesuaian UI, serta pengujian Event Management dibantu ChatGPT. Catatan dan panduan pengujian tersedia di dokumentasi modul.
 
 ### Food Waste Reporting
 
