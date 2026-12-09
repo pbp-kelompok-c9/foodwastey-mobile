@@ -67,8 +67,9 @@ class _UserListScreenState extends State<UserListScreen> {
         _cities = result.cities;
       });
     } on ApiException catch (e) {
-      if (mounted && requestId == _requestId)
+      if (mounted && requestId == _requestId) {
         setState(() => _error = e.message);
+      }
     } finally {
       if (mounted && requestId == _requestId) setState(() => _loading = false);
     }
@@ -78,7 +79,7 @@ class _UserListScreenState extends State<UserListScreen> {
   Widget build(BuildContext context) {
     final isLoggedIn = context.watch<AuthService>().isLoggedIn;
     return Scaffold(
-      appBar: AppBar(title: const Text('Direktori pengguna')),
+      appBar: AppBar(title: const Text('Direktori Pengguna')),
       body: Column(
         children: [
           Padding(
