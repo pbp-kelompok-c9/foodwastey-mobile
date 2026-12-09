@@ -10,7 +10,7 @@ import 'delete_account_screen.dart';
 import 'edit_profile_screen.dart';
 import 'login_screen.dart';
 
-/// Halaman "Profil saya": data profil lengkap termasuk kontak, ubah profil, dan hapus akun.
+/// Halaman "Profil Saya": data profil lengkap termasuk kontak, ubah profil, dan hapus akun.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -74,7 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil saya')),
+      appBar: AppBar(title: const Text('Profil Saya')),
       body: !auth.isLoggedIn
           ? Center(
               child: Padding(
@@ -122,10 +122,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     label: const Text('Ubah profil'),
                   ),
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
-                      minimumSize: const Size.fromHeight(48),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                      foregroundColor: Theme.of(context).colorScheme.onError,
                     ),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute(

@@ -51,7 +51,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final username = context.watch<AuthService>().account?.username ?? '';
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Hapus akun')),
+      appBar: AppBar(title: const Text('Hapus Akun')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

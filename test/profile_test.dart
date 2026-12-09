@@ -136,7 +136,7 @@ void main() {
     }, log);
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();
-    await _openDrawerItem(tester, 'Profil saya');
+    await _openDrawerItem(tester, 'Profil Saya');
 
     expect(find.text('peserta_line'), findsOneWidget);
     expect(find.textContaining('Event Organizer'), findsNothing);
@@ -151,7 +151,7 @@ void main() {
     final patch = log.lastWhere((r) => r.method == 'PATCH');
     expect(patch.headers['Authorization'], 'Token abc');
     expect((jsonDecode(patch.body) as Map)['city'], 'Bogor');
-    expect(find.text('Profil saya'), findsOneWidget);
+    expect(find.text('Profil Saya'), findsOneWidget);
     expect(find.text('Bogor'), findsOneWidget);
   });
 
@@ -164,7 +164,7 @@ void main() {
     }, log);
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();
-    await _openDrawerItem(tester, 'Profil saya');
+    await _openDrawerItem(tester, 'Profil Saya');
     await tester.scrollUntilVisible(find.text('Ubah profil'), 200);
     await tester.tap(find.text('Ubah profil'));
     await tester.pumpAndSettle();
@@ -192,9 +192,14 @@ void main() {
     }, log);
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();
-    await _openDrawerItem(tester, 'Profil saya');
+    await _openDrawerItem(tester, 'Profil Saya');
     await tester.scrollUntilVisible(find.text('Hapus akun'), 200);
+    // QC: tombol hapus akun memakai FilledButton, judul AppBar berhuruf kapital.
+    expect(find.widgetWithText(FilledButton, 'Hapus akun'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Profil Saya'), findsOneWidget);
     await tester.tap(find.text('Hapus akun'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Hapus Akun'), findsOneWidget);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField), 'salah');
@@ -251,7 +256,7 @@ void main() {
     }, log);
     await tester.pumpWidget(FoodWasteyApp(authService: AuthService(api: api)));
     await tester.pumpAndSettle();
-    await _openDrawerItem(tester, 'Direktori pengguna');
+    await _openDrawerItem(tester, 'Direktori Pengguna');
 
     expect(find.text('user1'), findsOneWidget);
     await tester.tap(find.text('Muat lebih banyak'));

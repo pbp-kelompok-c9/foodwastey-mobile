@@ -101,13 +101,13 @@ class AppDrawer extends StatelessWidget {
           // ---- Modul User & Authentication
           ListTile(
             leading: const Icon(Icons.people_outline),
-            title: const Text('Direktori pengguna'),
+            title: const Text('Direktori Pengguna'),
             onTap: () => _push(context, const UserListScreen()),
           ),
           if (auth.isLoggedIn) ...[
             ListTile(
               leading: const Icon(Icons.account_circle_outlined),
-              title: const Text('Profil saya'),
+              title: const Text('Profil Saya'),
               onTap: () => _push(context, const ProfileScreen()),
             ),
             ListTile(

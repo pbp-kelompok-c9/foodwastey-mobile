@@ -77,7 +77,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ? _error!.message
         : null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Ubah profil')),
+      appBar: AppBar(title: const Text('Ubah Profil')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

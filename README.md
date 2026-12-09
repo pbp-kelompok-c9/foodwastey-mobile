@@ -167,6 +167,10 @@ Setiap User yang sudah terautentikasi dapat melakukan operasi CRUD untuk laporan
 
 ### User & Authentication
 
+Modul ini menyediakan halaman Masuk, Daftar Akun, Profil Saya, Ubah Profil, Hapus Akun, Direktori Pengguna, dan Detail Pengguna. Login memakai token DRF yang disimpan di perangkat, sehingga sesi dipulihkan otomatis saat aplikasi dibuka ulang; bila koneksi gagal, token tidak dihapus dan beranda menampilkan tombol coba lagi. `ApiClient` dipakai bersama semua modul dan otomatis mengakhiri sesi bila server membalas 401. Form divalidasi di aplikasi sebelum dikirim, error dari server ditampilkan di bawah kolom yang bersangkutan, dan setiap aksi memberi umpan balik lewat SnackBar. Kontak (nomor HP dan ID LINE) di direktori hanya dikirim server ke pengguna yang sudah login. Modul ini juga menyiapkan kerangka bersama aplikasi: tema, drawer, dan bottom navigation bar.
+
+**AI Disclosure:** Modul ini dikembangkan dengan bantuan Claude (Claude Code). Strategi yang dipakai adalah memberi instruksi bertahap per fitur (misalnya "buat endpoint DRF profil", lalu "buat layar profil di Flutter"), lalu meninjau hasilnya dan menjalankan unit test Django serta widget test Flutter sebelum di-commit. Claude dipakai untuk menganalisis repositori dan tugas, menulis serializer dan view DRF beserta test-nya, menyusun layar Flutter dan widget test, membuat bottom navbar, serta membuat desain Auth di Figma. Keterbatasan yang ditemukan: AI tidak langsung menangkap kasus tab Profil yang tetap memuat terus setelah login dari halaman lain, judul header di Figma bergeser karena perataan teks komponen, dan pratinjau tampilan tidak bisa memakai font DM Sans saat test. Semua temuan itu diperbaiki dan dicek ulang secara manual, dan revisi QC kelompok (judul AppBar berhuruf kapital, tombol hapus akun filled) diterapkan setelah ditinjau sendiri.
+
 ### Food Waste Management
 
 ### Discovery & Dashboard
