@@ -157,9 +157,9 @@ Setiap modul dikerjakan di branch `feature/<modul>` lalu digabung ke `main`, men
 
 ## ⬇️ Tautan APK
 
-[Unduh APK Android — Revisi 9 Desember (1.0.1+2)](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/download/v1.0.1-preview.2/app-release.apk) · [Catatan rilis](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/tag/v1.0.1-preview.2).
+[Unduh APK Android — Revisi QC 9 Desember (1.0.2+3)](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/download/v1.0.2-preview.3/app-release.apk) · [Catatan rilis](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/tag/v1.0.2-preview.3).
 
-APK revisi 9 Desember (1.0.1+2) sudah lolos analisis Flutter, 23 tes otomatis, dan build Android di [GitHub Actions](https://github.com/pbp-kelompok-c9/foodwastey-mobile/actions/runs/48254677337). [Build Bitrise untuk tag revisi](https://app.bitrise.io/app/ce0fe767-3a51-4758-8eba-2af0aa942e42/build/023b7f6e-009e-4959-a772-d2019182f7bf?tab=artifacts). Backend juga lulus 85 tes dan revisi akses acara telah di-deploy ke PWS. Pengujian di perangkat fisik belum dilakukan.
+APK revisi QC 9 Desember (1.0.2+3) dibangun dari `main` setelah semua revisi QC UI digabung (Auth, Discovery & Dashboard, Event), lolos analisis Flutter, 37 tes otomatis, dan build Android di GitHub Actions (tautan build ada di catatan rilis). Versi sebelumnya: [1.0.1+2](https://github.com/pbp-kelompok-c9/foodwastey-mobile/releases/tag/v1.0.1-preview.2) · [Build Bitrise untuk revisi 1.0.1+2](https://app.bitrise.io/app/ce0fe767-3a51-4758-8eba-2af0aa942e42/build/023b7f6e-009e-4959-a772-d2019182f7bf?tab=artifacts). Backend lulus 229 tes Django dan versi terbarunya sudah ter-deploy ke PWS. Pengujian di perangkat fisik belum dilakukan.
 
 ## Pengembangan Modul & AI Disclosure
 ### Event Management
